@@ -101,14 +101,15 @@ function summarize(inv: Investigation, files: string[]): void {
   console.log('');
   const title = inv.ticket.title.startsWith(inv.ticket.id) ? inv.ticket.title.slice(inv.ticket.id.length).replace(/^[:\s-]+/, '') : inv.ticket.title;
   console.log(`${bold(cyan('▌ ticket-to-evidence'))} ${dim(inv.ticket.id)}  ${title}`);
-  console.log(dim(`  ${inv.sources.map((s) => `${s.name}: ${s.inWindow}/${s.events} events`).join(' · ')} · ${inv.redactions} PII items redacted`));
+  const ru = lang === 'ru';
+  console.log(dim(`  ${inv.sources.map((s) => `${s.name}: ${s.inWindow}/${s.events} ${ru ? 'событий' : 'events'}`).join(' · ')} · ${ru ? `скрыто персональных данных: ${inv.redactions}` : `${inv.redactions} PII items redacted`}`));
   console.log('');
   if (chain.length) {
     console.log(bold(lang === 'ru' ? '  Цепочка причин' : '  Root-cause chain') + dim(`  (${Math.round(inv.rootCause.confidence * 100)}%)`));
     chain.forEach((f, i) => {
       console.log(`  ${sevC[f.severity]('●')} ${bold(`${i + 1}. ${f.title}`)}`);
       console.log(`    ${dim(f.summary)}`);
-      console.log(`    ${dim('evidence: ' + f.evidence.map((e) => e.eventId).join(', '))}`);
+      console.log(`    ${dim((ru ? 'доказательства: ' : 'evidence: ') + f.evidence.map((e) => e.eventId).join(', '))}`);
     });
   } else {
     console.log(yellow('  ' + inv.rootCause.narrative));
