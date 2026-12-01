@@ -1,78 +1,80 @@
 <div align="center">
 
+[English](README.en.md) · **Русский**
+
 # ticket-to-evidence
 
-**Turn a customer complaint into a bug report nobody can argue with.**
+**Превращает жалобу клиента в баг-репорт, с которым невозможно спорить.**
 
-`t2e` reads a support ticket and your logs (mobile, backend, upstream), lines them up on one timeline,
-finds the root-cause chain, and cites the exact log line behind every claim.
-Personal data is masked automatically. You get a Jira-ready defect and a repro script.
+`t2e` читает обращение в поддержку и ваши логи (приложение, бэкенд, внешние системы), сводит их на одну шкалу времени,
+находит цепочку причин и к каждому выводу прикладывает конкретную строку лога.
+Персональные данные скрываются автоматически. На выходе получаются готовая задача для Jira и скрипт воспроизведения.
 
-Zero runtime dependencies · TypeScript · CLI + MCP server + agent skill · English / Русский / O‘zbek tickets
+Без зависимостей в рантайме · TypeScript · CLI + MCP-сервер + skill для агентов · обращения на русском, узбекском и английском
 
 </div>
 
-![Evidence pack](docs/report-top.png)
+![Пакет доказательств](docs/ru/report-top.png)
 
 ---
 
-## The problem
+## Проблема
 
-Every support team knows this ticket:
+Каждая поддержка знает это обращение:
 
-> *"I sent 1 500 000 UZS, the app spun forever, then said 'Something went wrong'. I tapped Retry, and now I've been charged twice."*
+> *«Перевёл 1 500 000 сум, приложение долго крутило загрузку, потом написало „Что-то пошло не так“. Нажал „Повторить“, и теперь с карты списали дважды».*
 
-Answering it means a support engineer opening logcat, Kibana and the processing logs in three tabs, converting timezones by hand,
-grepping for request IDs, and finally writing a Jira ticket that a developer answers with *"can't reproduce."*
+Чтобы на него ответить, инженер поддержки открывает logcat, Kibana и логи процессинга в трёх вкладках,
+вручную пересчитывает часовые пояса, ищет requestId, а потом пишет задачу в Jira. Разработчик отвечает на неё: *«не воспроизводится»*.
 
-## What `t2e` does instead
+## Что делает `t2e`
 
 ```bash
-npx ticket-to-evidence demo
+npx ticket-to-evidence demo --lang ru
 ```
 
 ```
 ▌ ticket-to-evidence SUP-48213  Двойное списание при переводе на карту
-  logcat: 28/28 events · backend: 22/22 events · processing: 12/12 events · 15 PII items redacted
+  logcat: 28/28 событий · backend: 22/22 событий · processing: 12/12 событий · скрыто персональных данных: 15
 
-  Root-cause chain  (90%)
-  ● 1. Latency spike in external dependency (processing)
-    External dependency (processing) answered in 32.8 s (typical: 1.1 s, ×31).
-  ● 2. App reported failure, but the server completed the operation
-    The client timeout (30 s) is shorter than the time the backend needed (33 s).
-  ● 3. The same money operation was executed twice
-    Two /api/v2/transfers/p2p requests 38.5 s apart were both executed (TR-…876, TR-…877):
-    requests carry no idempotency key, so the backend cannot tell a retry from a new transfer.
-    evidence: backend:5, backend:10, logcat:19, logcat:21, backend:12, backend:13, backend:17
+  Цепочка причин  (90%)
+  ● 1. Всплеск задержки: внешняя система (processing)
+    Внешняя система (processing) ответила за 32.8 с (обычно: 1.1 с, ×31).
+  ● 2. Приложение показало ошибку, хотя сервер выполнил операцию
+    Таймаут клиента (30 с) короче, чем время обработки на бэкенде (33 с).
+  ● 3. Одна и та же денежная операция исполнена дважды
+    Два запроса /api/v2/transfers/p2p с разницей 38.5 с оба исполнены (TR-…876, TR-…877):
+    в запросах нет ключа идемпотентности, поэтому бэкенд не отличает повтор от нового перевода.
+    доказательства: backend:5, backend:10, logcat:19, logcat:21, backend:12, backend:13, backend:17
 
-  ✓ Charged twice
-  ✓ App hung / endless loading
-  ✓ Error shown to the customer
+  ✓ Двойное списание
+  ✓ Зависание / бесконечная загрузка
+  ✓ Клиенту показана ошибка
 ```
 
-It reads a Russian ticket written by a call-center agent, works out that the incident was at 14:02 Tashkent time
-(not 15:10, when the ticket was filed), aligns zone-less logcat with UTC backend logs, and explains **every symptom
-the customer reported**. If a symptom *isn't* backed by evidence, the report says so instead of guessing.
+Инструмент читает обращение, записанное оператором колл-центра, и понимает, что инцидент был в 14:02 по Ташкенту,
+а не в 15:10, когда приняли обращение. Он совмещает logcat без часового пояса с логами бэкенда в UTC и объясняет **каждый симптом,
+на который жаловался клиент**. Если симптом *не* подтверждается логами, отчёт так и пишет, а не придумывает причину.
 
-### What actually happened, on one screen
+### Что произошло на самом деле, на одном экране
 
-![Timeline](docs/timeline.png)
+![Хронология](docs/ru/timeline.png)
 
-### Every claim cites a log line
+### Каждый вывод подкреплён строкой лога
 
-![Finding](docs/finding.png)
+![Находка](docs/ru/finding.png)
 
-## The evidence pack
+## Пакет доказательств
 
-| File | For |
+| Файл | Для чего |
 |---|---|
-| `report.html` | Self-contained page for the team: chain, swimlane timeline, findings, all events |
-| `report.md` | GitHub/GitLab-friendly, including a **Mermaid sequence diagram** |
-| `jira-issue.json` | Ready for `POST /rest/api/2/issue`: summary, priority, labels, wiki-markup description |
-| `repro.md` + `repro.sh` | Steps for QA plus an adb script that records screen and logcat and prints the fault to inject (e.g. Toxiproxy latency) |
-| `evidence.json` | Everything, machine-readable |
+| `report.html` | Самодостаточная страница для команды: цепочка причин, хронология по слоям, находки, все события |
+| `report.md` | Для GitHub/GitLab, с **диаграммой последовательности Mermaid** |
+| `jira-issue.json` | Готов для `POST /rest/api/2/issue`: заголовок, приоритет, метки, описание в wiki-разметке |
+| `repro.md` + `repro.sh` | Шаги для QA и adb-скрипт, который записывает экран и logcat и подсказывает, какую неисправность внести (например, задержку через Toxiproxy) |
+| `evidence.json` | Всё в машиночитаемом виде |
 
-## Quick start
+## Быстрый старт
 
 ```bash
 npx ticket-to-evidence investigate \
@@ -83,88 +85,80 @@ npx ticket-to-evidence investigate \
   --tz +05:00 --lang ru --jira-project MOB
 ```
 
-- **Lanes are inferred from names:** `logcat`/`ios`/`app` → client; `gateway`/`processing`/`psp`/`core` → upstream; anything else → server. Force one with `--log upstream:bank=bank.log`.
-- **Formats are auto-detected:** Android logcat (`threadtime`), JSON lines (any of `ts`/`timestamp`/`@timestamp`, nested fields welcome), and plain text with ISO timestamps.
-- **Field aliases are normalized:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs`, and so on. OkHttp request/response lines are understood out of the box.
+- **Слой определяется по имени лога:** `logcat`/`ios`/`app` — клиент; `gateway`/`processing`/`psp`/`core` — внешние системы; всё остальное — бэкенд. Задать слой явно: `--log upstream:bank=bank.log`.
+- **Формат определяется автоматически:** Android logcat (`threadtime`), JSON lines (подходит любое из полей `ts`/`timestamp`/`@timestamp`, вложенные поля тоже) и обычный текст с ISO-временем.
+- **Синонимы полей приводятся к одному виду:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs` и так далее. Строки запросов и ответов OkHttp понимаются из коробки.
+- **Часовой пояс важен:** в logcat нет ни года, ни пояса. Неверный `--tz` сдвигает всю хронологию; если он ошибочен, детектор `clock_skew` это заметит.
 
-### Grab logs from a device
+### Снять логи с устройства
 
 ```bash
-t2e capture --package com.bank.app     # logcat + crash buffer + model/OS/app version/timezone
+t2e capture --package com.bank.app     # logcat + буфер падений + модель, ОС, версия приложения, часовой пояс
 ```
 
-## Detectors
+## Детекторы
 
-| Rule | Catches | Typical customer words |
+| Правило | Что находит | Как это звучит у клиента |
 |---|---|---|
-| `client_timeout_server_success` | App timed out and showed an error, but the backend finished the operation | "it said error but the money left" |
-| `duplicate_operation` | Same money operation executed twice; distinguishes **missing key** / **new key per retry** / **key not enforced**, and ignores correct idempotent replays | "charged twice" |
-| `slow_dependency` | Latency spike in a backend or upstream, compared with the typical latency for that source | "loading forever" |
-| `app_crash` | Android `FATAL EXCEPTION` / iOS uncaught exception, with the first frame in *your* code | "the app closes itself" |
-| `anr` | Main thread blocked | "frozen" |
-| `auth_expired` | 401s, expired/invalid token, failed refresh | "kicked me out" |
-| `tls_failure` | Pinning mismatch after cert rotation, handshake errors | "can't log in" |
-| `server_errors` | 5xx grouped by endpoint | "error" |
-| `network_loss` | `UnknownHost`, `onLost`, `-1009`… | "no internet" |
-| `otp_problem` | Code expired, rejected or undelivered | "SMS never came" |
-| `clock_skew` | Device and server time disagree, or the wrong `--tz` was passed. It protects the investigation itself | — |
+| `client_timeout_server_success` | Приложение упало по таймауту и показало ошибку, а бэкенд операцию выполнил | «написало ошибку, а деньги ушли» |
+| `duplicate_operation` | Одна денежная операция исполнена дважды. Различает **нет ключа** / **новый ключ на каждый повтор** / **ключ не проверяется**; корректный идемпотентный повтор дублем не считает | «списали дважды» |
+| `slow_dependency` | Всплеск задержки на бэкенде или во внешней системе по сравнению с обычной задержкой этого источника | «бесконечная загрузка» |
+| `app_crash` | Android `FATAL EXCEPTION` / необработанное исключение iOS, с первым кадром стека в *вашем* коде | «приложение само закрывается» |
+| `anr` | Заблокирован главный поток | «всё зависло» |
+| `auth_expired` | Ответы 401, истёкший или недействительный токен, неудачное обновление токена | «выкинуло из аккаунта» |
+| `tls_failure` | Несовпадение пиннинга после смены сертификата, ошибки TLS-рукопожатия | «не могу войти» |
+| `server_errors` | Ответы 5xx, сгруппированные по эндпоинту | «ошибка» |
+| `network_loss` | `UnknownHost`, `onLost`, `-1009`… | «нет интернета» |
+| `otp_problem` | Код истёк, отклонён или не доставлен | «SMS не пришло» |
+| `clock_skew` | Время устройства и сервера расходится или передан неверный `--tz`. Защищает само расследование | — |
 
-Detectors link into a causal graph (`slow_dependency → client_timeout_server_success → duplicate_operation`).
-`t2e` picks the chain that is best supported and explains the most reported symptoms.
+Детекторы связаны в граф причин (`slow_dependency → client_timeout_server_success → duplicate_operation`).
+`t2e` выбирает цепочку, которая лучше всего подтверждена логами и объясняет больше всего заявленных симптомов.
 
-## Use it from an AI agent
+## Работа с AI-агентами
 
-`t2e` is built for agents: deterministic evidence underneath, with the agent doing the talking.
+`t2e` сделан для агентов: под капотом детерминированные доказательства, а объясняет их агент.
 
-**MCP server** (Claude Code, Cursor, Codex, any MCP client):
+**MCP-сервер** (Claude Code, Cursor, Codex, любой MCP-клиент):
 
 ```bash
 claude mcp add t2e -- npx -y ticket-to-evidence mcp
 ```
 
-Tools: `investigate_ticket`, `redact_text`.
+Инструменты: `investigate_ticket`, `redact_text`.
 
-**Agent skill:** copy [`skills/ticket-to-evidence`](skills/ticket-to-evidence/SKILL.md) into `.claude/skills/` (or your agent's skills folder).
-It teaches the agent to ask for the right logs and timezone, quote evidence ids, flag unexplained symptoms, and only file the Jira issue after a human confirms.
+**Skill для агента:** скопируйте [`skills/ticket-to-evidence`](skills/ticket-to-evidence/SKILL.md) в `.claude/skills/` (или в папку skills вашего агента).
+Skill учит агента запрашивать нужные логи и часовой пояс, ссылаться на id доказательств, отмечать необъяснённые симптомы и создавать задачу в Jira только после подтверждения человеком.
 
-**Library:**
+**Как библиотека:**
 
 ```ts
 import { investigate, renderMarkdown } from 'ticket-to-evidence';
-const inv = investigate({ ticketText, logs: [{ name: 'logcat', path: 'logcat.txt' }], deviceTz: '+05:00' });
+const inv = investigate({ ticketText, logs: [{ name: 'logcat', path: 'logcat.txt' }], deviceTz: '+05:00', lang: 'ru' });
 console.log(inv.rootCause.chain, renderMarkdown(inv));
 ```
 
-## Privacy by default
+## Приватность по умолчанию
 
-Everything that leaves the tool is redacted: card numbers (**Luhn-checked**, so IDs like `TR-20261128-001876` survive),
-phone numbers, emails, JWTs, bearer tokens, and `password`/`otp`/`pin`/`cvv`/`api_key` values.
-`t2e redact file.log` masks any file before you paste it anywhere. Everything runs locally; nothing is sent over the network.
+Всё, что выходит из инструмента, проходит маскирование: номера карт (**с проверкой по Луну**, поэтому идентификаторы вроде `TR-20261128-001876` не страдают),
+телефоны, email, JWT, bearer-токены и значения `password`/`otp`/`pin`/`cvv`/`api_key`.
+Команда `t2e redact file.log` маскирует любой файл перед тем, как вы его куда-то вставите. Всё работает локально, в сеть ничего не отправляется.
 
-## Honest by design
+## Честность прежде всего
 
-- No evidence means no cause. You get *"No evidence-backed cause was found"* plus what to add.
-- Symptoms the logs can't explain are flagged ❓ in every report.
-- Confidence for each finding and for the chain is shown. Correct idempotent replays are **not** reported as duplicates.
+- Нет доказательств — нет причины. Отчёт скажет *«подтверждённой причины не найдено»* и подскажет, что добавить.
+- Симптомы, которые логи не объясняют, помечаются ❓ во всех отчётах.
+- Уверенность показана для каждой находки и для цепочки целиком. Корректные идемпотентные повторы **не** считаются дублями.
 
-## Contributing
+## Участие в проекте
 
-New detectors are welcome, especially from people who've debugged real payment, telecom or e-commerce incidents.
-See [CONTRIBUTING.md](CONTRIBUTING.md). A detector is one function plus a test.
+Новые детекторы особенно приветствуются от тех, кто разбирал реальные инциденты в платежах, телекоме или e-commerce.
+Подробности — в [CONTRIBUTING.md](CONTRIBUTING.md). Детектор — это одна функция и один тест.
 
 ```bash
 npm install && npm test
 ```
 
----
-
-### По-русски
-
-`t2e` превращает обращение клиента («завис перевод», «списали дважды», «выкинуло из приложения») в доказательный дефект.
-Инструмент сводит логи приложения, бэкенда и внешних систем на одну шкалу времени, строит цепочку причин и к каждому выводу прикладывает строку лога.
-Персональные данные маскируются автоматически. На выходе получаются задача для Jira, скрипт воспроизведения и HTML-отчёт для команды.
-Обращения понимаются на русском, узбекском и английском, а отчёт можно получить на русском: `--lang ru`.
-
-## License
+## Лицензия
 
 MIT

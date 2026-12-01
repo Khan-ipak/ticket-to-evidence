@@ -1,0 +1,169 @@
+<div align="center">
+
+**English** · [Русский](README.md)
+
+# ticket-to-evidence
+
+**Turn a customer complaint into a bug report nobody can argue with.**
+
+`t2e` reads a support ticket and your logs (mobile, backend, upstream), lines them up on one timeline,
+finds the root-cause chain, and cites the exact log line behind every claim.
+Personal data is masked automatically. You get a Jira-ready defect and a repro script.
+
+Zero runtime dependencies · TypeScript · CLI + MCP server + agent skill · English / Русский / O‘zbek tickets
+
+</div>
+
+![Evidence pack](docs/report-top.png)
+
+---
+
+## The problem
+
+Every support team knows this ticket:
+
+> *"I sent 1 500 000 UZS, the app spun forever, then said 'Something went wrong'. I tapped Retry, and now I've been charged twice."*
+
+Answering it means a support engineer opening logcat, Kibana and the processing logs in three tabs, converting timezones by hand,
+grepping for request IDs, and finally writing a Jira ticket that a developer answers with *"can't reproduce."*
+
+## What `t2e` does instead
+
+```bash
+npx ticket-to-evidence demo
+```
+
+```
+▌ ticket-to-evidence SUP-48213  Двойное списание при переводе на карту
+  logcat: 28/28 events · backend: 22/22 events · processing: 12/12 events · 15 PII items redacted
+
+  Root-cause chain  (90%)
+  ● 1. Latency spike in external dependency (processing)
+    External dependency (processing) answered in 32.8 s (typical: 1.1 s, ×31).
+  ● 2. App reported failure, but the server completed the operation
+    The client timeout (30 s) is shorter than the time the backend needed (33 s).
+  ● 3. The same money operation was executed twice
+    Two /api/v2/transfers/p2p requests 38.5 s apart were both executed (TR-…876, TR-…877):
+    requests carry no idempotency key, so the backend cannot tell a retry from a new transfer.
+    evidence: backend:5, backend:10, logcat:19, logcat:21, backend:12, backend:13, backend:17
+
+  ✓ Charged twice
+  ✓ App hung / endless loading
+  ✓ Error shown to the customer
+```
+
+It reads a Russian ticket written by a call-center agent, works out that the incident was at 14:02 Tashkent time
+(not 15:10, when the ticket was filed), aligns zone-less logcat with UTC backend logs, and explains **every symptom
+the customer reported**. If a symptom *isn't* backed by evidence, the report says so instead of guessing.
+
+### What actually happened, on one screen
+
+![Timeline](docs/timeline.png)
+
+### Every claim cites a log line
+
+![Finding](docs/finding.png)
+
+## The evidence pack
+
+| File | For |
+|---|---|
+| `report.html` | Self-contained page for the team: chain, swimlane timeline, findings, all events |
+| `report.md` | GitHub/GitLab-friendly, including a **Mermaid sequence diagram** |
+| `jira-issue.json` | Ready for `POST /rest/api/2/issue`: summary, priority, labels, wiki-markup description |
+| `repro.md` + `repro.sh` | Steps for QA plus an adb script that records screen and logcat and prints the fault to inject (e.g. Toxiproxy latency) |
+| `evidence.json` | Everything, machine-readable |
+
+## Quick start
+
+```bash
+npx ticket-to-evidence investigate \
+  --ticket ticket.md \
+  --log logcat=logcat.txt \
+  --log backend=backend.jsonl \
+  --log processing=processing.log \
+  --tz +05:00 --lang ru --jira-project MOB
+```
+
+- **Lanes are inferred from names:** `logcat`/`ios`/`app` → client; `gateway`/`processing`/`psp`/`core` → upstream; anything else → server. Force one with `--log upstream:bank=bank.log`.
+- **Formats are auto-detected:** Android logcat (`threadtime`), JSON lines (any of `ts`/`timestamp`/`@timestamp`, nested fields welcome), and plain text with ISO timestamps.
+- **Field aliases are normalized:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs`, and so on. OkHttp request/response lines are understood out of the box.
+
+### Grab logs from a device
+
+```bash
+t2e capture --package com.bank.app     # logcat + crash buffer + model/OS/app version/timezone
+```
+
+## Detectors
+
+| Rule | Catches | Typical customer words |
+|---|---|---|
+| `client_timeout_server_success` | App timed out and showed an error, but the backend finished the operation | "it said error but the money left" |
+| `duplicate_operation` | Same money operation executed twice; distinguishes **missing key** / **new key per retry** / **key not enforced**, and ignores correct idempotent replays | "charged twice" |
+| `slow_dependency` | Latency spike in a backend or upstream, compared with the typical latency for that source | "loading forever" |
+| `app_crash` | Android `FATAL EXCEPTION` / iOS uncaught exception, with the first frame in *your* code | "the app closes itself" |
+| `anr` | Main thread blocked | "frozen" |
+| `auth_expired` | 401s, expired/invalid token, failed refresh | "kicked me out" |
+| `tls_failure` | Pinning mismatch after cert rotation, handshake errors | "can't log in" |
+| `server_errors` | 5xx grouped by endpoint | "error" |
+| `network_loss` | `UnknownHost`, `onLost`, `-1009`… | "no internet" |
+| `otp_problem` | Code expired, rejected or undelivered | "SMS never came" |
+| `clock_skew` | Device and server time disagree, or the wrong `--tz` was passed. It protects the investigation itself | — |
+
+Detectors link into a causal graph (`slow_dependency → client_timeout_server_success → duplicate_operation`).
+`t2e` picks the chain that is best supported and explains the most reported symptoms.
+
+## Use it from an AI agent
+
+`t2e` is built for agents: deterministic evidence underneath, with the agent doing the talking.
+
+**MCP server** (Claude Code, Cursor, Codex, any MCP client):
+
+```bash
+claude mcp add t2e -- npx -y ticket-to-evidence mcp
+```
+
+Tools: `investigate_ticket`, `redact_text`.
+
+**Agent skill:** copy [`skills/ticket-to-evidence`](skills/ticket-to-evidence/SKILL.md) into `.claude/skills/` (or your agent's skills folder).
+It teaches the agent to ask for the right logs and timezone, quote evidence ids, flag unexplained symptoms, and only file the Jira issue after a human confirms.
+
+**Library:**
+
+```ts
+import { investigate, renderMarkdown } from 'ticket-to-evidence';
+const inv = investigate({ ticketText, logs: [{ name: 'logcat', path: 'logcat.txt' }], deviceTz: '+05:00' });
+console.log(inv.rootCause.chain, renderMarkdown(inv));
+```
+
+## Privacy by default
+
+Everything that leaves the tool is redacted: card numbers (**Luhn-checked**, so IDs like `TR-20261128-001876` survive),
+phone numbers, emails, JWTs, bearer tokens, and `password`/`otp`/`pin`/`cvv`/`api_key` values.
+`t2e redact file.log` masks any file before you paste it anywhere. Everything runs locally; nothing is sent over the network.
+
+## Honest by design
+
+- No evidence means no cause. You get *"No evidence-backed cause was found"* plus what to add.
+- Symptoms the logs can't explain are flagged ❓ in every report.
+- Confidence for each finding and for the chain is shown. Correct idempotent replays are **not** reported as duplicates.
+
+## Contributing
+
+New detectors are welcome, especially from people who've debugged real payment, telecom or e-commerce incidents.
+See [CONTRIBUTING.md](CONTRIBUTING.md). A detector is one function plus a test.
+
+```bash
+npm install && npm test
+```
+
+---
+
+### Русский
+
+Full documentation in Russian: [README.md](README.md).
+
+## License
+
+MIT
