@@ -1,0 +1,16 @@
+2026-11-28 14:01:44.903112+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:ui] app did become active
+2026-11-28 14:01:45.311420+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:network] → GET https://api.demobank.example/api/v1/accounts/balance
+2026-11-28 14:01:45.612077+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:network] ← 200 https://api.demobank.example/api/v1/accounts/balance (301 ms)
+2026-11-28 14:01:48.530112+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:ui] open p2p transfer screen
+2026-11-28 14:01:59.204551+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:transfer] confirm screen shown amount=1500000 currency=UZS recipient=card:9860****4417
+2026-11-28 14:02:03.402018+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:transfer] submit transfer requestId=req-7f3a2c amount=1500000 idempotencyKey=null
+2026-11-28 14:02:03.405311+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v2/transfers/p2p requestId=req-7f3a2c
+2026-11-28 14:02:03.406002+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:network] body {"fromCard":"8600123456789012","amount":1500000,"phone":"+998901234567"}
+2026-11-28 14:02:33.419904+0500  iPhone DemoBank[812]: (CFNetwork) [com.apple.CFNetwork:Default] Task <6A1F2C3D-0B1E-4C2D-9E8F-1234567890AB>.<3> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={NSErrorFailingURLStringKey=https://api.demobank.example/api/v2/transfers/p2p, NSLocalizedDescription=The request timed out.}
+2026-11-28 14:02:33.421733+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:transfer] <Error> transfer failed requestId=req-7f3a2c error=NSURLErrorTimedOut, showing generic error
+2026-11-28 14:02:33.512090+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:ui] show alert title="Что-то пошло не так" action=retry
+2026-11-28 14:02:41.877310+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:ui] retry tapped
+2026-11-28 14:02:41.880145+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:transfer] submit transfer requestId=req-91bc0e amount=1500000 idempotencyKey=null
+2026-11-28 14:02:41.882406+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v2/transfers/p2p requestId=req-91bc0e
+2026-11-28 14:02:43.731889+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:network] ← 200 https://api.demobank.example/api/v2/transfers/p2p (1849 ms)
+2026-11-28 14:02:43.740301+0500  iPhone DemoBank[812]: (DemoBank) [uz.demobank:transfer] transfer success requestId=req-91bc0e transferId=TR-20261128-001877

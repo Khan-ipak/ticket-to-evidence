@@ -9,11 +9,22 @@ const ALIASES: Record<string, string[]> = {
   status: ['status', 'http_status', 'httpstatus', 'status_code', 'statuscode', 'code_http', 'response_status'],
   latencyMs: ['latencyms', 'latency_ms', 'latency', 'duration_ms', 'durationms', 'duration', 'took', 'tookms', 'took_ms', 'elapsed_ms', 'elapsedms', 'rt'],
   method: ['method', 'http_method', 'verb'],
-  path: ['path', 'url', 'uri', 'endpoint', 'route'],
+  path: ['path', 'url', 'uri', 'endpoint', 'route', 'nserrorfailingurlstringkey', 'nserrorfailingurlkey', 'request_url', 'requesturl'],
   amount: ['amount', 'sum', 'value'],
   userId: ['userid', 'user_id', 'clientid', 'client_id', 'customerid', 'customer_id', 'uid'],
   state: ['state', 'result', 'outcome', 'transfer_status', 'payment_status'],
   error: ['error', 'err', 'exception', 'error_code', 'errorcode'],
+};
+
+const NSURL_ERRORS: Record<string, string> = {
+  '-1001': 'NSURLErrorTimedOut',
+  '-1003': 'NSURLErrorCannotFindHost',
+  '-1004': 'NSURLErrorCannotConnectToHost',
+  '-1005': 'NSURLErrorNetworkConnectionLost',
+  '-1009': 'NSURLErrorNotConnectedToInternet',
+  '-1200': 'NSURLErrorSecureConnectionFailed',
+  '-1202': 'NSURLErrorServerCertificateUntrusted',
+  '-999': 'NSURLErrorCancelled',
 };
 
 const LOOKUP = new Map<string, string>();
@@ -73,18 +84,18 @@ export function extractFromMessage(msg: string, fields: Record<string, string>):
     putField(fields, hdr[1]!.toLowerCase().replace(/^x-/, '').replace(/-/g, ''), hdr[2]);
   }
 
-  // OkHttp: "--> POST https://api.x/api/v2/transfers/p2p"
-  let m = /-->\s+(GET|POST|PUT|PATCH|DELETE)\s+(\S+)/.exec(msg);
+  // OkHttp "--> POST https://…", iOS/Alamofire style "→ POST https://…" / "Request: POST https://…"
+  let m = /(?:-->|→|->|Request:)\s*(GET|POST|PUT|PATCH|DELETE)\s+(\S+)/.exec(msg);
   if (m) {
     putField(fields, 'method', m[1]);
     putField(fields, 'path', m[2]);
     fields.direction ??= 'request';
   }
   // OkHttp: "<-- 200 OK https://... (1840ms)"
-  m = /<--\s+(\d{3})\b/.exec(msg);
+  m = /(?:<--|←|<-|Response:)\s*(\d{3})\b/.exec(msg);
   if (m) {
     putField(fields, 'status', m[1]);
-    const url = /<--.*?(https?:\/\/\S+)/.exec(msg);
+    const url = /(?:<--|←|<-|Response:).*?(https?:\/\/\S+)/.exec(msg);
     if (url) putField(fields, 'path', url[1]);
     const ms = /\((\d+)\s*ms/.exec(msg);
     if (ms) putField(fields, 'latencyMs', ms[1]);
@@ -108,6 +119,12 @@ export function extractFromMessage(msg: string, fields: Record<string, string>):
   if (!fields.latencyMs) {
     m = /\b(?:took|in|after|latency|elapsed)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(ms|s)\b/i.exec(msg) ?? /\((\d+(?:\.\d+)?)\s*(ms)\)/.exec(msg);
     if (m) putField(fields, 'latencyMs', `${m[1]}${m[2]}`);
+  }
+  // NSURLErrorDomain Code=-1001 → NSURLErrorTimedOut, etc.
+  if (!fields.error) {
+    const ns = /NSURLErrorDomain Code=(-?\d+)|\[(-\d{3,4})\]/.exec(msg);
+    const code = ns?.[1] ?? ns?.[2];
+    if (code && NSURL_ERRORS[code]) putField(fields, 'error', NSURL_ERRORS[code]);
   }
   // Exception names
   if (!fields.error) {

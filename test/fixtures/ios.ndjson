@@ -1,0 +1,2 @@
+{"timestamp":"2026-03-03 09:00:00.100000+0500","messageType":"Default","eventMessage":"→ POST https://api.demobank.example/api/v1/login requestId=r-1","processImagePath":"/private/var/containers/Bundle/Application/X/DemoBank.app/DemoBank","subsystem":"uz.demobank","category":"network"}
+{"timestamp":"2026-03-03 09:00:00.420000+0500","messageType":"Error","eventMessage":"Task <A>.<1> finished with error [-1202] Error Domain=NSURLErrorDomain Code=-1202 \"The certificate for this server is invalid.\"","subsystem":"com.apple.CFNetwork","category":"Default"}

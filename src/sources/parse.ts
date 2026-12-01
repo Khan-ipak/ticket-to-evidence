@@ -1,8 +1,9 @@
 import type { Lane, LogEvent } from '../types.js';
 import { wallToUtc } from '../time.js';
 import { extractFromMessage, normalizeLevel, putField } from './fields.js';
+import { isIosCrash, isIosLogLine, parseIosCrash, parseIosLine } from './ios.js';
 
-export type LogFormat = 'logcat' | 'jsonl' | 'text';
+export type LogFormat = 'logcat' | 'jsonl' | 'ios' | 'ios-crash' | 'text';
 
 export interface ParseOptions {
   name: string;
@@ -23,16 +24,18 @@ const LOGCAT = /^(\d\d)-(\d\d)\s+(\d\d):(\d\d):(\d\d)\.(\d{3})\s+(\d+)\s+(\d+)\s
 const ISO_PREFIX = /^\[?(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:[.,]\d{1,9})?)(Z|[+-]\d\d:?\d\d)?\]?\s+(?:\[?(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|CRITICAL)\]?\s+)?(.*)$/i;
 
 export function detectFormat(content: string): LogFormat {
+  if (isIosCrash(content)) return 'ios-crash';
   const sample = content.split(/\r?\n/).filter((l) => l.trim()).slice(0, 20);
   if (sample.length && sample.filter((l) => l.trim().startsWith('{')).length >= sample.length * 0.6) return 'jsonl';
   if (sample.some((l) => LOGCAT.test(l))) return 'logcat';
+  if (sample.filter((l) => isIosLogLine(l)).length >= Math.max(1, sample.length * 0.3)) return 'ios';
   return 'text';
 }
 
 /** Guesses the lane from a source name: logcat/app/ios → client, gateway/processing/psp → upstream. */
 export function inferLane(name: string): Lane {
   const n = name.toLowerCase();
-  if (/(logcat|android|ios|client|app|mobile|device|frontend|web)/.test(n)) return 'client';
+  if (/(logcat|android|ios|client|app|mobile|device|frontend|web|crash|ips|sysdiagnose)/.test(n)) return 'client';
   if (/(gateway|processing|upstream|psp|acquir|issuer|switch|vendor|partner|provider|core|abs|cbs)/.test(n)) return 'upstream';
   return 'server';
 }
@@ -40,6 +43,10 @@ export function inferLane(name: string): Lane {
 export function parseLog(content: string, opts: ParseOptions): ParseResult {
   const format = detectFormat(content);
   const rawLines = content.split(/\r?\n/);
+  if (format === 'ios-crash') {
+    const events = parseIosCrash(content, opts);
+    return { format, lines: rawLines.length, events };
+  }
   const events: LogEvent[] = [];
   let last: LogEvent | undefined;
 
@@ -47,11 +54,17 @@ export function parseLog(content: string, opts: ParseOptions): ParseResult {
     if (!raw.trim()) return;
     const line = i + 1;
     const ev =
-      format === 'jsonl' ? parseJsonLine(raw, line, opts) : format === 'logcat' ? parseLogcatLine(raw, line, opts) : parseTextLine(raw, line, opts);
+      format === 'jsonl'
+        ? parseJsonLine(raw, line, opts)
+        : format === 'logcat'
+          ? parseLogcatLine(raw, line, opts)
+          : format === 'ios'
+            ? parseIosLine(raw, line, opts)
+            : parseTextLine(raw, line, opts);
     if (ev) {
       events.push(ev);
       last = ev;
-    } else if (last && format === 'text') {
+    } else if (last && (format === 'text' || format === 'ios')) {
       // Continuation (stack trace) for plain text logs: attach to previous event.
       last.message += `\n${raw}`;
       last.raw += `\n${raw}`;
@@ -91,8 +104,14 @@ function parseTs(v: unknown, tz: number): number | undefined {
   if (typeof v === 'number') return v > 1e12 ? v : v * 1000;
   if (typeof v !== 'string') return undefined;
   if (/^\d{10,13}$/.test(v)) return parseTs(Number(v), tz);
-  const hasZone = /(Z|[+-]\d\d:?\d\d)$/.test(v);
-  const t = Date.parse(hasZone ? v : v.replace(' ', 'T') + 'Z');
+  // "2026-11-28 14:02:03.405123+0500" (Apple) → "2026-11-28T14:02:03.405+05:00"
+  const s = v
+    .trim()
+    .replace(/^(\d{4}-\d\d-\d\d) (\d)/, '$1T$2')
+    .replace(/(\.\d{3})\d+/, '$1')
+    .replace(/\s?([+-]\d\d)(\d\d)$/, '$1:$2');
+  const hasZone = /(Z|[+-]\d\d:?\d\d)$/.test(s);
+  const t = Date.parse(hasZone ? s : s + 'Z');
   if (Number.isNaN(t)) return undefined;
   return hasZone ? t : t - tz * 60_000;
 }
@@ -109,11 +128,11 @@ function parseJsonLine(raw: string, line: number, opts: ParseOptions): LogEvent 
   const tsKey = ['ts', 'timestamp', '@timestamp', 'time', 'datetime', 'date', 't'].find((k) => k in flat);
   const ts = tsKey ? parseTs(flat[tsKey], opts.tzOffsetMin) : undefined;
   if (ts === undefined) return null;
-  const level = String(flat.level ?? flat.severity ?? flat.lvl ?? flat.loglevel ?? 'info');
-  const message = String(flat.msg ?? flat.message ?? flat.event ?? flat.text ?? '');
+  const level = String(flat.level ?? flat.severity ?? flat.lvl ?? flat.loglevel ?? flat.messageType ?? 'info');
+  const message = String(flat.msg ?? flat.message ?? flat.eventMessage ?? flat.event ?? flat.text ?? '');
   const ev = mk(opts, line, ts, level, message, raw, typeof flat.logger === 'string' ? flat.logger : typeof flat.service === 'string' ? flat.service : undefined);
   for (const [k, v] of Object.entries(flat)) {
-    if (k === tsKey || ['level', 'severity', 'msg', 'message'].includes(k)) continue;
+    if (k === tsKey || ['level', 'severity', 'msg', 'message', 'eventMessage', 'messageType'].includes(k)) continue;
     const leaf = k.includes('.') ? k.split('.').pop()! : k;
     putField(ev.fields, leaf, v);
   }
