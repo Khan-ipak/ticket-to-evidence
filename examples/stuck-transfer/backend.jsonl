@@ -1,0 +1,22 @@
+{"ts":"2026-11-28T08:58:12.330Z","level":"info","service":"transfer-api","msg":"request received","requestId":"req-a01b77","method":"POST","path":"/api/v2/transfers/p2p","idempotencyKey":"5b1e9c3a-1f0e-4c1e-9a77-3e2f1d0c9b11","amount":250000,"userId":"u-10233"}
+{"ts":"2026-11-28T08:58:13.401Z","level":"info","service":"transfer-api","msg":"response sent","requestId":"req-a01b77","path":"/api/v2/transfers/p2p","status":200,"latencyMs":1071}
+{"ts":"2026-11-28T09:00:41.118Z","level":"info","service":"transfer-api","msg":"response sent","requestId":"req-c3d410","method":"GET","path":"/api/v1/accounts/balance","status":200,"latencyMs":88}
+{"ts":"2026-11-28T09:01:45.502Z","level":"info","service":"transfer-api","msg":"response sent","requestId":"req-6e0f12","method":"GET","path":"/api/v1/accounts/balance","status":200,"latencyMs":91,"userId":"u-55120"}
+{"ts":"2026-11-28T09:02:03.611Z","level":"info","service":"transfer-api","msg":"request received","requestId":"req-7f3a2c","method":"POST","path":"/api/v2/transfers/p2p","idempotencyKey":null,"amount":1500000,"userId":"u-55120"}
+{"ts":"2026-11-28T09:02:03.640Z","level":"warn","service":"transfer-api","msg":"Idempotency-Key header missing, duplicate check skipped","requestId":"req-7f3a2c"}
+{"ts":"2026-11-28T09:02:03.702Z","level":"info","service":"transfer-api","msg":"debit hold placed","requestId":"req-7f3a2c","transferId":"TR-20261128-001876","amount":1500000}
+{"ts":"2026-11-28T09:02:03.715Z","level":"info","service":"transfer-api","msg":"calling processing authorize","requestId":"req-7f3a2c","transferId":"TR-20261128-001876","upstream":"processing"}
+{"ts":"2026-11-28T09:02:36.530Z","level":"info","service":"transfer-api","msg":"processing authorize response","requestId":"req-7f3a2c","transferId":"TR-20261128-001876","upstreamLatencyMs":32815,"result":"APPROVED"}
+{"ts":"2026-11-28T09:02:36.601Z","level":"info","service":"transfer-api","msg":"transfer completed","requestId":"req-7f3a2c","transferId":"TR-20261128-001876","state":"COMPLETED","amount":1500000}
+{"ts":"2026-11-28T09:02:36.604Z","level":"warn","service":"transfer-api","msg":"response not delivered: client closed request","requestId":"req-7f3a2c","path":"/api/v2/transfers/p2p","status":499,"latencyMs":32993}
+{"ts":"2026-11-28T09:02:42.090Z","level":"info","service":"transfer-api","msg":"request received","requestId":"req-91bc0e","method":"POST","path":"/api/v2/transfers/p2p","idempotencyKey":null,"amount":1500000,"userId":"u-55120"}
+{"ts":"2026-11-28T09:02:42.101Z","level":"warn","service":"transfer-api","msg":"Idempotency-Key header missing, duplicate check skipped","requestId":"req-91bc0e"}
+{"ts":"2026-11-28T09:02:42.160Z","level":"info","service":"transfer-api","msg":"debit hold placed","requestId":"req-91bc0e","transferId":"TR-20261128-001877","amount":1500000}
+{"ts":"2026-11-28T09:02:42.171Z","level":"info","service":"transfer-api","msg":"calling processing authorize","requestId":"req-91bc0e","transferId":"TR-20261128-001877","upstream":"processing"}
+{"ts":"2026-11-28T09:02:43.402Z","level":"info","service":"transfer-api","msg":"processing authorize response","requestId":"req-91bc0e","transferId":"TR-20261128-001877","upstreamLatencyMs":1231,"result":"APPROVED"}
+{"ts":"2026-11-28T09:02:43.470Z","level":"info","service":"transfer-api","msg":"transfer completed","requestId":"req-91bc0e","transferId":"TR-20261128-001877","state":"COMPLETED","amount":1500000}
+{"ts":"2026-11-28T09:02:43.511Z","level":"info","service":"transfer-api","msg":"response sent","requestId":"req-91bc0e","path":"/api/v2/transfers/p2p","status":200,"latencyMs":1421}
+{"ts":"2026-11-28T09:03:19.880Z","level":"info","service":"notify","msg":"push sent type=DEBIT","transferId":"TR-20261128-001876","userId":"u-55120"}
+{"ts":"2026-11-28T09:03:19.884Z","level":"info","service":"notify","msg":"push sent type=DEBIT","transferId":"TR-20261128-001877","userId":"u-55120"}
+{"ts":"2026-11-28T09:05:02.771Z","level":"info","service":"transfer-api","msg":"request received","requestId":"req-e9a3f0","method":"POST","path":"/api/v2/transfers/p2p","idempotencyKey":"0c7d2b4e-8f61-4a5a-b1d2-77c0e3f4a5b6","amount":90000,"userId":"u-77810"}
+{"ts":"2026-11-28T09:05:03.950Z","level":"info","service":"transfer-api","msg":"response sent","requestId":"req-e9a3f0","path":"/api/v2/transfers/p2p","status":200,"latencyMs":1179}

@@ -1,0 +1,46 @@
+{
+  "name": "ticket-to-evidence",
+  "version": "0.1.0",
+  "description": "Turn a customer complaint into an evidence-backed bug report: correlates mobile + backend + upstream logs, finds the root-cause chain, redacts PII, and writes a Jira-ready defect with repro steps.",
+  "type": "module",
+  "bin": {
+    "t2e": "dist/src/cli.js"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "files": [
+    "dist/src",
+    "skills",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "tsc -p . && node --test dist/test/*.test.js",
+    "demo": "tsc -p . && node dist/src/cli.js demo",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "support",
+    "incident",
+    "triage",
+    "root-cause-analysis",
+    "logcat",
+    "observability",
+    "jira",
+    "fintech",
+    "mobile",
+    "mcp",
+    "claude-code",
+    "agent-skills"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

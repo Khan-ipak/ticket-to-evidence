@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence pack · SUP-48213</title>
+<style>
+:root{--bg:#0d0f12;--panel:#14171c;--panel2:#1a1e25;--line:#262b34;--ink:#e8e6e1;--mute:#8b929e;--faint:#5b626e;--accent:#ff6b4a;--ok:#34d399;--warn:#f5b83d;
+--mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--panel:#fff;--panel2:#f1eee7;--line:#e2ddd3;--ink:#1b1d21;--mute:#5d6470;--faint:#9aa0aa}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;gap:14px;align-items:center}
+.kicker .stamp{border:1.5px solid var(--accent);padding:5px 8px;border-radius:3px;transform:rotate(-2deg)}
+h1{font-size:30px;line-height:1.2;margin:14px 0 6px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 26px}
+.verdict{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chain .step{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--c);padding:9px 13px;border-radius:9px;font-weight:600;font-size:14px}
+.chain .step b{font:700 12px var(--mono);color:var(--c)}
+.chain .arrow{color:var(--faint);font-size:18px}
+.meter{text-align:right;min-width:130px}.meter .n{font:700 34px/1 var(--mono)}.meter .l{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0 8px}
+.facts div{background:var(--panel);padding:12px 16px}.facts span{display:block;color:var(--mute);font-size:12px}.facts strong{font-weight:600}
+.symptoms{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.sym{font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
+.sym.ok{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.sym.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.sym.no{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}.sym.no::before{content:"? ";color:var(--warn);font-weight:700}
+h2{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:46px 0 14px;font-weight:600}
+.tl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 10px 8px;overflow-x:auto}
+.tl svg{display:block;min-width:860px;width:100%;height:auto}
+.legend{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px 14px;margin:14px 6px 6px;font-size:13.5px;align-items:baseline}
+.legend .num{font:700 12px var(--mono);width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#0d0f12}
+.legend .tm{font-family:var(--mono);color:var(--mute);font-size:12.5px}.legend .lane{font-size:12px;color:var(--faint);font-family:var(--mono)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:20px 22px;margin:0 0 14px}
+.card h3{margin:0 0 6px;font-size:18px}.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font:12px var(--mono);color:var(--mute)}
+.meta span{background:var(--panel2);border:1px solid var(--line);padding:3px 8px;border-radius:5px}
+.ev{margin:14px 0 0;border-top:1px dashed var(--line)}
+.evrow{display:grid;grid-template-columns:96px 140px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:start}
+.evrow .tm{font:12.5px var(--mono);color:var(--mute);padding-top:2px}.evrow .id{font:12px var(--mono);color:var(--c);padding-top:2px;word-break:break-all}
+.evrow pre{margin:6px 0 0;font:12px/1.45 var(--mono);color:var(--mute);white-space:pre-wrap;word-break:break-all;background:var(--panel2);padding:8px 10px;border-radius:6px}
+.recs{margin:12px 0 0;padding-left:18px;color:var(--ink)}.recs li{margin:4px 0}
+.checklist{list-style:none;padding:0;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.checklist li{padding:12px 16px 12px 44px;border-bottom:1px solid var(--line);position:relative}.checklist li:last-child{border:0}
+.checklist li::before{content:"";position:absolute;left:16px;top:15px;width:14px;height:14px;border:1.5px solid var(--faint);border-radius:3px}
+ol.repro{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0;padding:16px 16px 16px 42px}ol.repro li{margin:5px 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:12px 0 0}summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details pre{margin:0;padding:14px 16px;font:12px/1.5 var(--mono);overflow-x:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.log td{font:12px/1.4 var(--mono);vertical-align:top}.log tr.cited td{background:color-mix(in srgb,var(--accent) 10%,transparent)}.log .ln{color:var(--faint);white-space:nowrap}
+.lc{color:#4ac2ff}.ls{color:#a78bfa}.lu{color:#f5b83d}
+.lvl-error,.lvl-fatal{color:#ff6b4a}.lvl-warn{color:#f5b83d}
+footer{margin-top:50px;color:var(--faint);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:720px){.verdict{grid-template-columns:1fr}.meter{text-align:left}.evrow{grid-template-columns:1fr}.legend{grid-template-columns:auto auto 1fr}.legend .lane{display:none}}
+</style>
+</head>
+<body><div class="wrap">
+
+<div class="kicker"><span class="stamp">Evidence pack</span><span>SUP-48213</span></div>
+<h1>Двойное списание при переводе на карту</h1>
+<p class="sub">Window analysed: 13:47:00 – 14:17:00 · 3 sources · 62 events</p>
+
+<section class="verdict">
+  <div>
+    <div class="l" style="color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Root-cause chain</div>
+    <div class="chain"><span class="step" style="--c:#ff6b4a"><b>1</b>Latency spike in external dependency (processing)</span><span class="arrow">→</span><span class="step" style="--c:#f5b83d"><b>2</b>App reported failure, but the server completed the operation</span><span class="arrow">→</span><span class="step" style="--c:#4ac2ff"><b>3</b>The same money operation was executed twice</span></div>
+  </div>
+  <div class="meter"><div class="n">90%</div><div class="l">Confidence</div><div class="bar"><i style="width:90%"></i></div></div>
+</section>
+
+<div class="facts"><div><span>Incident time</span><strong>2026-11-28 14:02:00 (UTC+05:00)</strong></div><div><span>Device</span><strong>Samsung Galaxy A54 · android</strong></div><div><span>App version</span><strong>4.12.0</strong></div><div><span>Amount</span><strong>1 500 000 UZS</strong></div></div>
+<div class="symptoms"><span class="sym ok" title="explained by">Charged twice</span><span class="sym ok" title="explained by">App hung / endless loading</span><span class="sym ok" title="explained by">Error shown to the customer</span><span class="sym ok" title="explained by">Slow</span></div>
+
+<h2>What actually happened</h2>
+<div class="tl"><svg viewBox="0 0 1120 336" role="img" aria-label="Timeline"><rect x="120" y="32" width="970" height="80" rx="8" fill="currentColor" opacity="0.035"/><text x="12" y="77" font-size="13" font-weight="600" fill="currentColor" opacity="0.75">📱 Client</text><rect x="120" y="124" width="970" height="80" rx="8" fill="currentColor" opacity="0.035"/><text x="12" y="169" font-size="13" font-weight="600" fill="currentColor" opacity="0.75">🖥 Backend</text><rect x="120" y="216" width="970" height="80" rx="8" fill="currentColor" opacity="0.035"/><text x="12" y="261" font-size="13" font-weight="600" fill="currentColor" opacity="0.75">🏦 Upstream</text><line x1="206.44285451669626" x2="206.44285451669626" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="206.44285451669626" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:05</text><line x1="314.5261482070837" x2="314.5261482070837" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="314.5261482070837" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:10</text><line x1="422.6094418974712" x2="422.6094418974712" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="422.6094418974712" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:15</text><line x1="530.6927355878586" x2="530.6927355878586" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="530.6927355878586" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:20</text><line x1="638.776029278246" x2="638.776029278246" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="638.776029278246" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:25</text><line x1="746.8593229686336" x2="746.8593229686336" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="746.8593229686336" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:30</text><line x1="854.942616659021" x2="854.942616659021" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="854.942616659021" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:35</text><line x1="963.0259103494084" x2="963.0259103494084" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="963.0259103494084" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:40</text><line x1="1071.1092040397957" x2="1071.1092040397957" y1="26" y2="310" stroke="currentColor" opacity="0.08"/><text x="1071.1092040397957" y="328" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.5" font-family="ui-monospace,monospace">14:02:45</text><line x1="171.8994338532484" x2="171.8994338532484" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="171.96428382946266" x2="171.96428382946266" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="171.96428382946266" x2="171.96428382946266" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="171.98590048820074" x2="171.98590048820074" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="171.98590048820074" x2="171.98590048820074" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="172.00751714693882" x2="172.00751714693882" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="176.41731552950662" x2="176.41731552950662" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="177.04419863291088" x2="177.04419863291088" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="178.38443147467166" x2="178.38443147467166" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="178.66544803826667" x2="178.66544803826667" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="179.0113145780759" x2="179.0113145780759" y1="247" y2="265" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="179.05454789555208" x2="179.05454789555208" y1="247" y2="265" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="314.56938152455984" x2="314.56938152455984" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="530.7792022228109" x2="530.7792022228109" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="552.5255609133169" x2="552.5255609133169" y1="247" y2="265" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="746.9457896035859" x2="746.9457896035859" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="820.7666791941205" x2="820.7666791941205" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="820.8099125115967" x2="820.8099125115967" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="822.7770284567617" x2="822.7770284567617" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="887.7783212821607" x2="887.7783212821607" y1="247" y2="265" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="888.0161045282796" x2="888.0161045282796" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="889.550887298683" x2="889.550887298683" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="889.6157372748974" x2="889.6157372748974" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1003.6003788007799" x2="1003.6003788007799" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1003.6652287769941" x2="1003.6652287769941" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1003.7084620944703" x2="1003.7084620944703" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1003.7084620944703" x2="1003.7084620944703" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1003.7300787532084" x2="1003.7300787532084" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1008.2047271119903" x2="1008.2047271119903" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1008.4425103581093" x2="1008.4425103581093" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1009.7178932236559" x2="1009.7178932236559" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1009.9556764697747" x2="1009.9556764697747" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1010.1502263984173" x2="1010.1502263984173" y1="247" y2="265" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1036.3063834714912" x2="1036.3063834714912" y1="247" y2="265" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1036.565783376348" x2="1036.565783376348" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1038.0357161705374" x2="1038.0357161705374" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1038.9219991787986" x2="1038.9219991787986" y1="155" y2="173" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1043.6776641011757" x2="1043.6776641011757" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1043.8722140298182" x2="1043.8722140298182" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><line x1="1045.2124468715792" x2="1045.2124468715792" y1="63" y2="81" stroke="currentColor" opacity="0.22" stroke-width="1.5"/><path d="M171.96428382946266,72 C174.19079967948466,72 174.19079967948466,164 176.41731552950662,164" fill="none" stroke="#f5b83d" stroke-width="2" opacity="0.55" /><path d="M176.41731552950662,164 C498.5919973618135,164 498.5919973618135,72 820.7666791941205,72" fill="none" stroke="#f5b83d" stroke-width="2" opacity="0.55" /><path d="M820.7666791941205,72 C855.1587832464018,72 855.1587832464018,164 889.550887298683,164" fill="none" stroke="#f5b83d" stroke-width="2" opacity="0.55" /><path d="M889.550887298683,164 C889.5833122867903,164 889.5833122867903,147 889.6157372748974,147" fill="none" stroke="#f5b83d" stroke-width="2" opacity="0.55" stroke-dasharray="4 4"/><path d="M1003.6003788007799,72 C1003.6544204476252,72 1003.6544204476252,55 1003.7084620944703,55" fill="none" stroke="#4ac2ff" stroke-width="2" opacity="0.55" stroke-dasharray="4 4"/><path d="M1003.7084620944703,55 C1005.9565946032303,55 1005.9565946032303,164 1008.2047271119903,164" fill="none" stroke="#4ac2ff" stroke-width="2" opacity="0.55" /><path d="M1008.2047271119903,164 C1008.3236187350499,164 1008.3236187350499,147 1008.4425103581093,147" fill="none" stroke="#4ac2ff" stroke-width="2" opacity="0.55" stroke-dasharray="4 4"/><path d="M1008.4425103581093,147 C1023.2391132643234,147 1023.2391132643234,164 1038.0357161705374,164" fill="none" stroke="#4ac2ff" stroke-width="2" opacity="0.55" stroke-dasharray="4 4"/><g><circle cx="171.96428382946266" cy="72" r="11" fill="#f5b83d" stroke="var(--panel)" stroke-width="3"><title>App sends POST /api/v2/transfers/p2p (requestId req-7f3a2c)</title></circle><text x="171.96428382946266" y="76" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">1</text></g><g><circle cx="176.41731552950662" cy="164" r="11" fill="#f5b83d" stroke="var(--panel)" stroke-width="3"><title>Backend receives the same request</title></circle><text x="176.41731552950662" y="168" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">2</text></g><g><circle cx="820.7666791941205" cy="72" r="11" fill="#f5b83d" stroke="var(--panel)" stroke-width="3"><title>App gives up after 30 s and reports a failure</title></circle><text x="820.7666791941205" y="76" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">3</text></g><g><circle cx="887.7783212821607" cy="256" r="11" fill="#ff6b4a" stroke="var(--panel)" stroke-width="3"><title>processing took 32.8 s</title></circle><text x="887.7783212821607" y="260" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">4</text></g><g><circle cx="889.550887298683" cy="164" r="11" fill="#f5b83d" stroke="var(--panel)" stroke-width="3"><title>…but the backend completes the operation 3.2 s later</title></circle><text x="889.550887298683" y="168" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">5</text></g><g><circle cx="889.6157372748974" cy="147" r="11" fill="#f5b83d" stroke="var(--panel)" stroke-width="3"><title>Server notices the client already disconnected</title></circle><text x="889.6157372748974" y="151" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">6</text></g><g><circle cx="1003.6003788007799" cy="72" r="11" fill="#4ac2ff" stroke="var(--panel)" stroke-width="3"><title>Customer taps &quot;Retry&quot; after the error</title></circle><text x="1003.6003788007799" y="76" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">7</text></g><g><circle cx="1003.7084620944703" cy="55" r="11" fill="#4ac2ff" stroke="var(--panel)" stroke-width="3"><title>App sends the operation again as a new request req-91bc0e</title></circle><text x="1003.7084620944703" y="59" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">8</text></g><g><circle cx="1008.2047271119903" cy="164" r="11" fill="#4ac2ff" stroke="var(--panel)" stroke-width="3"><title>2nd request req-91bc0e 38.5 s later, same amount 1500000, no idempotency key</title></circle><text x="1008.2047271119903" y="168" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">9</text></g><g><circle cx="1008.4425103581093" cy="147" r="11" fill="#4ac2ff" stroke="var(--panel)" stroke-width="3"><title>Backend explicitly skips the duplicate check</title></circle><text x="1008.4425103581093" y="151" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">10</text></g><g><circle cx="1038.0357161705374" cy="164" r="11" fill="#4ac2ff" stroke="var(--panel)" stroke-width="3"><title>executed again as TR-20261128-001877: the customer is charged twice</title></circle><text x="1038.0357161705374" y="168" font-size="11" font-weight="700" text-anchor="middle" fill="#0d0f12" font-family="ui-monospace,monospace">11</text></g></svg>
+<div class="legend"><span class="num" style="background:#f5b83d">1</span><span class="tm">14:02:03.405</span><span class="lane">logcat:8</span><span>App sends POST /api/v2/transfers/p2p (requestId req-7f3a2c)</span><span class="num" style="background:#f5b83d">2</span><span class="tm">14:02:03.611</span><span class="lane">backend:5</span><span>Backend receives the same request</span><span class="num" style="background:#f5b83d">3</span><span class="tm">14:02:33.419</span><span class="lane">logcat:16</span><span>App gives up after 30 s and reports a failure</span><span class="num" style="background:#ff6b4a">4</span><span class="tm">14:02:36.519</span><span class="lane">processing:8</span><span>processing took 32.8 s</span><span class="num" style="background:#f5b83d">5</span><span class="tm">14:02:36.601</span><span class="lane">backend:10</span><span>…but the backend completes the operation 3.2 s later</span><span class="num" style="background:#f5b83d">6</span><span class="tm">14:02:36.604</span><span class="lane">backend:11</span><span>Server notices the client already disconnected</span><span class="num" style="background:#4ac2ff">7</span><span class="tm">14:02:41.877</span><span class="lane">logcat:19</span><span>Customer taps &quot;Retry&quot; after the error</span><span class="num" style="background:#4ac2ff">8</span><span class="tm">14:02:41.882</span><span class="lane">logcat:21</span><span>App sends the operation again as a new request req-91bc0e</span><span class="num" style="background:#4ac2ff">9</span><span class="tm">14:02:42.090</span><span class="lane">backend:12</span><span>2nd request req-91bc0e 38.5 s later, same amount 1500000, no idempotency key</span><span class="num" style="background:#4ac2ff">10</span><span class="tm">14:02:42.101</span><span class="lane">backend:13</span><span>Backend explicitly skips the duplicate check</span><span class="num" style="background:#4ac2ff">11</span><span class="tm">14:02:43.470</span><span class="lane">backend:17</span><span>executed again as TR-20261128-001877: the customer is charged twice</span></div></div>
+
+<h2>Findings</h2>
+<article class="card" style="--c:#4ac2ff">
+  <h3>The same money operation was executed twice</h3>
+  <div class="meta"><span>duplicate_operation</span><span>Severity: Critical</span><span>Confidence: 96%</span></div>
+  <p style="margin:0">Two /api/v2/transfers/p2p requests 38.5 s apart were both executed (TR-20261128-001876, TR-20261128-001877): requests carry no idempotency key, so the backend cannot tell a retry from a new transfer.</p>
+  <div class="ev"><div class="evrow"><div class="tm">14:02:03.611</div><div class="id">backend:5</div><div>1st request req-7f3a2c, amount 1500000, no idempotency key<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:03.611Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;request received&quot;,&quot;requestId&quot;:&quot;req-7f3a2c&quot;,&quot;method&quot;:&quot;POST&quot;,&quot;path&quot;:&quot;/api/v2/transfers/p2p&quot;,&quot;idempotencyKey&quot;:null,&quot;amount&quot;:1500000,&quot;userId&quot;:&quot;u-55120&quot;}</pre></div></div><div class="evrow"><div class="tm">14:02:36.601</div><div class="id">backend:10</div><div>executed as TR-20261128-001876<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:36.601Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;transfer completed&quot;,&quot;requestId&quot;:&quot;req-7f3a2c&quot;,&quot;transferId&quot;:&quot;TR-20261128-001876&quot;,&quot;state&quot;:&quot;COMPLETED&quot;,&quot;amount&quot;:1500000}</pre></div></div><div class="evrow"><div class="tm">14:02:41.877</div><div class="id">logcat:19</div><div>Customer taps &quot;Retry&quot; after the error<pre>11-28 14:02:41.877 8121 8121 I ErrorDialog: retry tapped</pre></div></div><div class="evrow"><div class="tm">14:02:41.882</div><div class="id">logcat:21</div><div>App sends the operation again as a new request req-91bc0e<pre>11-28 14:02:41.882 8121 8162 I okhttp.OkHttpClient: --&gt; POST https://api.demobank.example/api/v2/transfers/p2p</pre></div></div><div class="evrow"><div class="tm">14:02:42.090</div><div class="id">backend:12</div><div>2nd request req-91bc0e 38.5 s later, same amount 1500000, no idempotency key<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:42.090Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;request received&quot;,&quot;requestId&quot;:&quot;req-91bc0e&quot;,&quot;method&quot;:&quot;POST&quot;,&quot;path&quot;:&quot;/api/v2/transfers/p2p&quot;,&quot;idempotencyKey&quot;:null,&quot;amount&quot;:1500000,&quot;userId&quot;:&quot;u-55120&quot;}</pre></div></div><div class="evrow"><div class="tm">14:02:42.101</div><div class="id">backend:13</div><div>Backend explicitly skips the duplicate check<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:42.101Z&quot;,&quot;level&quot;:&quot;warn&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;Idempotency-Key header missing, duplicate check skipped&quot;,&quot;requestId&quot;:&quot;req-91bc0e&quot;}</pre></div></div><div class="evrow"><div class="tm">14:02:43.470</div><div class="id">backend:17</div><div>executed again as TR-20261128-001877: the customer is charged twice<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:43.470Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;transfer completed&quot;,&quot;requestId&quot;:&quot;req-91bc0e&quot;,&quot;transferId&quot;:&quot;TR-20261128-001877&quot;,&quot;state&quot;:&quot;COMPLETED&quot;,&quot;amount&quot;:1500000}</pre></div></div></div>
+  <ul class="recs"><li>Refund/reverse the duplicate operation TR-20261128-001877 and notify the customer.</li><li>Make Idempotency-Key mandatory on money-moving endpoints; reject requests without it (HTTP 400).</li><li>Generate the key once per user intent (on the confirm screen) and reuse it for every retry.</li><li>Add a backend safety net: block an identical transfer (same sender, recipient, amount) within N minutes without explicit confirmation.</li></ul>
+</article>
+<article class="card" style="--c:#f5b83d">
+  <h3>App reported failure, but the server completed the operation</h3>
+  <div class="meta"><span>client_timeout_server_success</span><span>Severity: High</span><span>Confidence: 93%</span></div>
+  <p style="margin:0">The client timeout (30 s) is shorter than the time the backend needed (33 s). The user saw an error while the money operation actually succeeded.</p>
+  <div class="ev"><div class="evrow"><div class="tm">14:02:03.405</div><div class="id">logcat:8</div><div>App sends POST /api/v2/transfers/p2p (requestId req-7f3a2c)<pre>11-28 14:02:03.405 8121 8160 I okhttp.OkHttpClient: --&gt; POST https://api.demobank.example/api/v2/transfers/p2p</pre></div></div><div class="evrow"><div class="tm">14:02:03.611</div><div class="id">backend:5</div><div>Backend receives the same request<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:03.611Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;request received&quot;,&quot;requestId&quot;:&quot;req-7f3a2c&quot;,&quot;method&quot;:&quot;POST&quot;,&quot;path&quot;:&quot;/api/v2/transfers/p2p&quot;,&quot;idempotencyKey&quot;:null,&quot;amount&quot;:1500000,&quot;userId&quot;:&quot;u-55120&quot;}</pre></div></div><div class="evrow"><div class="tm">14:02:33.419</div><div class="id">logcat:16</div><div>App gives up after 30 s and reports a failure<pre>11-28 14:02:33.419 8121 8160 I okhttp.OkHttpClient: &lt;-- HTTP FAILED: java.net.SocketTimeoutException: timeout</pre></div></div><div class="evrow"><div class="tm">14:02:36.601</div><div class="id">backend:10</div><div>…but the backend completes the operation 3.2 s later<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:36.601Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;transfer completed&quot;,&quot;requestId&quot;:&quot;req-7f3a2c&quot;,&quot;transferId&quot;:&quot;TR-20261128-001876&quot;,&quot;state&quot;:&quot;COMPLETED&quot;,&quot;amount&quot;:1500000}</pre></div></div><div class="evrow"><div class="tm">14:02:36.604</div><div class="id">backend:11</div><div>Server notices the client already disconnected<pre>{&quot;ts&quot;:&quot;2026-11-28T09:02:36.604Z&quot;,&quot;level&quot;:&quot;warn&quot;,&quot;service&quot;:&quot;transfer-api&quot;,&quot;msg&quot;:&quot;response not delivered: client closed request&quot;,&quot;requestId&quot;:&quot;req-7f3a2c&quot;,&quot;path&quot;:&quot;/api/v2/transfers/p2p&quot;,&quot;status&quot;:499,&quot;latencyMs&quot;:32993}</pre></div></div></div>
+  <ul class="recs"><li>Never show a terminal error for a money operation after a client timeout: show &quot;status is being confirmed&quot; and poll the operation status by its id.</li><li>Align timeouts: client timeout must exceed server/upstream timeout (now 30 s vs 33 s), or switch to async 202 + status polling.</li></ul>
+</article>
+<article class="card" style="--c:#ff6b4a">
+  <h3>Latency spike in external dependency (processing)</h3>
+  <div class="meta"><span>slow_dependency</span><span>Severity: High</span><span>Confidence: 90%</span></div>
+  <p style="margin:0">External dependency (processing) answered in 32.8 s (typical: 1.1 s, ×31).</p>
+  <div class="ev"><div class="evrow"><div class="tm">14:02:36.519</div><div class="id">processing:8</div><div>processing took 32.8 s<pre>2026-11-28T09:02:36.519Z INFO authorize rrn=633209871 APPROVED took 32788ms</pre></div></div></div>
+  <ul class="recs"><li>Check processing health/SLA for this period and add a latency alert (p99 &gt; 10 s).</li><li>Add a circuit breaker / bounded timeout towards this dependency with a clear &quot;pending&quot; outcome.</li></ul>
+</article>
+
+<h2>Recommended actions</h2><ul class="checklist"><li>Check processing health/SLA for this period and add a latency alert (p99 &gt; 10 s).</li><li>Add a circuit breaker / bounded timeout towards this dependency with a clear &quot;pending&quot; outcome.</li><li>Never show a terminal error for a money operation after a client timeout: show &quot;status is being confirmed&quot; and poll the operation status by its id.</li><li>Align timeouts: client timeout must exceed server/upstream timeout (now 30 s vs 33 s), or switch to async 202 + status polling.</li><li>Refund/reverse the duplicate operation TR-20261128-001877 and notify the customer.</li><li>Make Idempotency-Key mandatory on money-moving endpoints; reject requests without it (HTTP 400).</li><li>Generate the key once per user intent (on the confirm screen) and reuse it for every retry.</li><li>Add a backend safety net: block an identical transfer (same sender, recipient, amount) within N minutes without explicit confirmation.</li></ul>
+
+<h2>Reproduction</h2>
+<ol class="repro"><li>Install the app version from the ticket (4.12.0) on a test device/emulator (customer: Samsung Galaxy A54).</li><li>In the test environment, add ≥ 33 s latency to &quot;processing&quot; (e.g. Toxiproxy / WireMock fixed delay).</li><li>Главная → Переводы → На карту</li><li>Ввести номер карты получателя и сумму 1 500 000 сум</li><li>Нажать «Перевести»</li><li>Дождаться ошибки и нажать «Повторить»</li><li>When the app shows the error, immediately tap &quot;Retry&quot; / submit the same operation again.</li><li>Expected (bug reproduced): Latency spike in external dependency (processing) → App reported failure, but the server completed the operation → The same money operation was executed twice</li></ol>
+<details><summary>Capture script · repro.sh</summary><pre>#!/usr/bin/env bash
+# ticket-to-evidence: reproduction capture for SUP-48213
+# Records screen + logcat while you (or an agent) perform the steps in repro.md.
+# Usage: PKG=com.demobank.mobile ./repro.sh
+set -euo pipefail
+PKG=&quot;${PKG:-com.demobank.mobile}&quot;
+OUT=&quot;repro-$(date +%Y%m%d-%H%M%S)&quot;
+mkdir -p &quot;$OUT&quot;
+
+command -v adb &gt;/dev/null || { echo &quot;adb not found (install Android platform-tools)&quot;; exit 1; }
+adb get-state &gt;/dev/null || { echo &quot;no device/emulator connected&quot;; exit 1; }
+
+# --- 1. Fault injection for this root cause (run in your test environment) ---
+# toxiproxy-cli toxic add -t latency -a latency=33014 processing
+
+# --- 2. Device facts ---
+{
+  echo &quot;model:   $(adb shell getprop ro.product.model | tr -d &#39;\r&#39;)&quot;
+  echo &quot;android: $(adb shell getprop ro.build.version.release | tr -d &#39;\r&#39;)&quot;
+  echo &quot;app:     $(adb shell dumpsys package &quot;$PKG&quot; | grep -m1 versionName | tr -d &#39; \r&#39;)&quot;
+  echo &quot;tz:      $(adb shell getprop persist.sys.timezone | tr -d &#39;\r&#39;)&quot;
+  echo &quot;time:    $(adb shell date &#39;+%Y-%m-%dT%H:%M:%S%z&#39; | tr -d &#39;\r&#39;)&quot;
+} | tee &quot;$OUT/device.txt&quot;
+
+# --- 3. Record ---
+adb logcat -c
+adb logcat -v threadtime &gt; &quot;$OUT/logcat.txt&quot; &amp;
+LOGCAT_PID=$!
+adb shell screenrecord --time-limit 180 /sdcard/t2e-repro.mp4 &amp;
+REC_PID=$!
+
+echo
+echo &quot;Recording. Perform the steps from repro.md now. Expected:&quot;
+cat &lt;&lt;&#39;EOF&#39;
+#   - Latency spike in external dependency (processing)
+#   - App reported failure, but the server completed the operation
+#   - The same money operation was executed twice
+EOF
+read -r -p &quot;Press Enter when done… &quot; _
+
+kill &quot;$REC_PID&quot; 2&gt;/dev/null || true
+sleep 2
+kill &quot;$LOGCAT_PID&quot; 2&gt;/dev/null || true
+adb exec-out screencap -p &gt; &quot;$OUT/final-screen.png&quot;
+adb pull /sdcard/t2e-repro.mp4 &quot;$OUT/repro.mp4&quot; &gt;/dev/null &amp;&amp; adb shell rm /sdcard/t2e-repro.mp4
+
+echo &quot;Saved to $OUT/. Re-run the investigation with the fresh capture:&quot;
+echo &quot;  t2e investigate --ticket &lt;ticket.md&gt; --log logcat=$OUT/logcat.txt --log backend=&lt;backend.jsonl&gt;&quot;
+</pre></details>
+
+<h2>Sources analysed</h2>
+<table><thead><tr><th>Source</th><th>Lane</th><th>Format</th><th>Events</th><th>In window</th></tr></thead><tbody>
+<tr><td>logcat <span style="color:var(--faint)">logcat.txt</span></td><td>Client</td><td>logcat</td><td>28</td><td>28</td></tr><tr><td>backend <span style="color:var(--faint)">backend.jsonl</span></td><td>Backend</td><td>jsonl</td><td>22</td><td>22</td></tr><tr><td>processing <span style="color:var(--faint)">processing.log</span></td><td>Upstream</td><td>text</td><td>12</td><td>12</td></tr>
+</tbody></table>
+
+<details><summary>All events (62)</summary>
+<table class="log"><tbody>
+<tr class=""><td class="ln">13:58:12.330</td><td class="ln ls">backend:1</td><td class="lvl-info">request received</td></tr>
+<tr class=""><td class="ln">13:58:12.402</td><td class="ln lu">processing:1</td><td class="lvl-info">authorize rrn=633209701 amount=250000 issuer=bank-07</td></tr>
+<tr class=""><td class="ln">13:58:13.311</td><td class="ln lu">processing:2</td><td class="lvl-info">authorize rrn=633209701 APPROVED took 909ms</td></tr>
+<tr class=""><td class="ln">13:58:13.401</td><td class="ln ls">backend:2</td><td class="lvl-info">response sent</td></tr>
+<tr class=""><td class="ln">14:00:05.120</td><td class="ln lu">processing:3</td><td class="lvl-info">authorize rrn=633209788 amount=45000 issuer=bank-02</td></tr>
+<tr class=""><td class="ln">14:00:06.188</td><td class="ln lu">processing:4</td><td class="lvl-info">authorize rrn=633209788 APPROVED took 1068ms</td></tr>
+<tr class=""><td class="ln">14:00:41.118</td><td class="ln ls">backend:3</td><td class="lvl-info">response sent</td></tr>
+<tr class=""><td class="ln">14:01:42.118</td><td class="ln lc">logcat:1</td><td class="lvl-info">Start proc 8121:com.demobank.mobile/u0a245 for activity {com.demobank.mobile/.MainActivity}</td></tr>
+<tr class=""><td class="ln">14:01:44.903</td><td class="ln lc">logcat:2</td><td class="lvl-debug">onResume</td></tr>
+<tr class=""><td class="ln">14:01:45.311</td><td class="ln lc">logcat:3</td><td class="lvl-info">--&gt; GET https://api.demobank.example/api/v1/accounts/balance</td></tr>
+<tr class=""><td class="ln">14:01:45.502</td><td class="ln ls">backend:4</td><td class="lvl-info">response sent</td></tr>
+<tr class=""><td class="ln">14:01:45.612</td><td class="ln lc">logcat:4</td><td class="lvl-info">&lt;-- 200 OK https://api.demobank.example/api/v1/accounts/balance (301ms)</td></tr>
+<tr class=""><td class="ln">14:01:48.530</td><td class="ln lc">logcat:5</td><td class="lvl-debug">open p2p transfer screen</td></tr>
+<tr class=""><td class="ln">14:01:59.204</td><td class="ln lc">logcat:6</td><td class="lvl-info">confirm screen shown amount=1500000 currency=UZS recipient=card:9860****4417</td></tr>
+<tr class=""><td class="ln">14:02:03.402</td><td class="ln lc">logcat:7</td><td class="lvl-info">submit transfer requestId=req-7f3a2c amount=1500000 idempotencyKey=null</td></tr>
+<tr class="cited"><td class="ln">14:02:03.405</td><td class="ln lc">logcat:8</td><td class="lvl-info">--&gt; POST https://api.demobank.example/api/v2/transfers/p2p</td></tr>
+<tr class=""><td class="ln">14:02:03.405</td><td class="ln lc">logcat:9</td><td class="lvl-info">X-Request-Id: req-7f3a2c</td></tr>
+<tr class=""><td class="ln">14:02:03.406</td><td class="ln lc">logcat:10</td><td class="lvl-info">Authorization: Bearer [JWT]</td></tr>
+<tr class=""><td class="ln">14:02:03.406</td><td class="ln lc">logcat:11</td><td class="lvl-info">{&quot;fromCard&quot;:&quot;8600 **** **** 9012&quot;,&quot;toCard&quot;:&quot;9860****4417&quot;,&quot;amount&quot;:1500000,&quot;phone&quot;:&quot;+998 *** ** 67&quot;}</td></tr>
+<tr class=""><td class="ln">14:02:03.407</td><td class="ln lc">logcat:12</td><td class="lvl-info">--&gt; END POST (118-byte body)</td></tr>
+<tr class="cited"><td class="ln">14:02:03.611</td><td class="ln ls">backend:5</td><td class="lvl-info">request received</td></tr>
+<tr class=""><td class="ln">14:02:03.640</td><td class="ln ls">backend:6</td><td class="lvl-warn">Idempotency-Key header missing, duplicate check skipped</td></tr>
+<tr class=""><td class="ln">14:02:03.702</td><td class="ln ls">backend:7</td><td class="lvl-info">debit hold placed</td></tr>
+<tr class=""><td class="ln">14:02:03.715</td><td class="ln ls">backend:8</td><td class="lvl-info">calling processing authorize</td></tr>
+<tr class=""><td class="ln">14:02:03.731</td><td class="ln lu">processing:5</td><td class="lvl-info">authorize rrn=633209871 card=8600 **** **** 9012 amount=1500000 issuer=bank-03</td></tr>
+<tr class=""><td class="ln">14:02:03.733</td><td class="ln lu">processing:6</td><td class="lvl-warn">issuer bank-03 host slow, queue depth=412</td></tr>
+<tr class=""><td class="ln">14:02:10.002</td><td class="ln lc">logcat:13</td><td class="lvl-debug">still loading (6.6s)</td></tr>
+<tr class=""><td class="ln">14:02:20.004</td><td class="ln lc">logcat:14</td><td class="lvl-debug">still loading (16.6s)</td></tr>
+<tr class=""><td class="ln">14:02:21.010</td><td class="ln lu">processing:7</td><td class="lvl-warn">issuer bank-03 host slow, queue depth=655</td></tr>
+<tr class=""><td class="ln">14:02:30.004</td><td class="ln lc">logcat:15</td><td class="lvl-debug">still loading (26.6s)</td></tr>
+<tr class="cited"><td class="ln">14:02:33.419</td><td class="ln lc">logcat:16</td><td class="lvl-info">&lt;-- HTTP FAILED: java.net.SocketTimeoutException: timeout</td></tr>
+<tr class=""><td class="ln">14:02:33.421</td><td class="ln lc">logcat:17</td><td class="lvl-error">transfer failed requestId=req-7f3a2c error=SocketTimeoutException, showing generic error</td></tr>
+<tr class=""><td class="ln">14:02:33.512</td><td class="ln lc">logcat:18</td><td class="lvl-info">show title=&quot;Что-то пошло не так&quot; action=retry</td></tr>
+<tr class="cited"><td class="ln">14:02:36.519</td><td class="ln lu">processing:8</td><td class="lvl-info">authorize rrn=633209871 APPROVED took 32788ms</td></tr>
+<tr class=""><td class="ln">14:02:36.530</td><td class="ln ls">backend:9</td><td class="lvl-info">processing authorize response</td></tr>
+<tr class="cited"><td class="ln">14:02:36.601</td><td class="ln ls">backend:10</td><td class="lvl-info">transfer completed</td></tr>
+<tr class="cited"><td class="ln">14:02:36.604</td><td class="ln ls">backend:11</td><td class="lvl-warn">response not delivered: client closed request</td></tr>
+<tr class="cited"><td class="ln">14:02:41.877</td><td class="ln lc">logcat:19</td><td class="lvl-info">retry tapped</td></tr>
+<tr class=""><td class="ln">14:02:41.880</td><td class="ln lc">logcat:20</td><td class="lvl-info">submit transfer requestId=req-91bc0e amount=1500000 idempotencyKey=null</td></tr>
+<tr class="cited"><td class="ln">14:02:41.882</td><td class="ln lc">logcat:21</td><td class="lvl-info">--&gt; POST https://api.demobank.example/api/v2/transfers/p2p</td></tr>
+<tr class=""><td class="ln">14:02:41.882</td><td class="ln lc">logcat:22</td><td class="lvl-info">X-Request-Id: req-91bc0e</td></tr>
+<tr class=""><td class="ln">14:02:41.883</td><td class="ln lc">logcat:23</td><td class="lvl-info">--&gt; END POST (118-byte body)</td></tr>
+<tr class="cited"><td class="ln">14:02:42.090</td><td class="ln ls">backend:12</td><td class="lvl-info">request received</td></tr>
+<tr class="cited"><td class="ln">14:02:42.101</td><td class="ln ls">backend:13</td><td class="lvl-warn">Idempotency-Key header missing, duplicate check skipped</td></tr>
+<tr class=""><td class="ln">14:02:42.160</td><td class="ln ls">backend:14</td><td class="lvl-info">debit hold placed</td></tr>
+<tr class=""><td class="ln">14:02:42.171</td><td class="ln ls">backend:15</td><td class="lvl-info">calling processing authorize</td></tr>
+<tr class=""><td class="ln">14:02:42.180</td><td class="ln lu">processing:9</td><td class="lvl-info">authorize rrn=633209902 card=8600 **** **** 9012 amount=1500000 issuer=bank-03</td></tr>
+<tr class=""><td class="ln">14:02:43.390</td><td class="ln lu">processing:10</td><td class="lvl-info">authorize rrn=633209902 APPROVED took 1210ms</td></tr>
+<tr class=""><td class="ln">14:02:43.402</td><td class="ln ls">backend:16</td><td class="lvl-info">processing authorize response</td></tr>
+<tr class="cited"><td class="ln">14:02:43.470</td><td class="ln ls">backend:17</td><td class="lvl-info">transfer completed</td></tr>
+<tr class=""><td class="ln">14:02:43.511</td><td class="ln ls">backend:18</td><td class="lvl-info">response sent</td></tr>
+<tr class=""><td class="ln">14:02:43.731</td><td class="ln lc">logcat:24</td><td class="lvl-info">&lt;-- 200 OK https://api.demobank.example/api/v2/transfers/p2p (1849ms)</td></tr>
+<tr class=""><td class="ln">14:02:43.740</td><td class="ln lc">logcat:25</td><td class="lvl-info">transfer success requestId=req-91bc0e transferId=TR-20261128-001877</td></tr>
+<tr class=""><td class="ln">14:02:43.802</td><td class="ln lc">logcat:26</td><td class="lvl-info">show amount=1500000</td></tr>
+<tr class=""><td class="ln">14:03:19.880</td><td class="ln ls">backend:19</td><td class="lvl-info">push sent type=DEBIT</td></tr>
+<tr class=""><td class="ln">14:03:19.884</td><td class="ln ls">backend:20</td><td class="lvl-info">push sent type=DEBIT</td></tr>
+<tr class=""><td class="ln">14:03:20.004</td><td class="ln lc">logcat:27</td><td class="lvl-info">push received type=DEBIT amount=1500000</td></tr>
+<tr class=""><td class="ln">14:03:20.010</td><td class="ln lc">logcat:28</td><td class="lvl-info">push received type=DEBIT amount=1500000</td></tr>
+<tr class=""><td class="ln">14:05:02.771</td><td class="ln ls">backend:21</td><td class="lvl-info">request received</td></tr>
+<tr class=""><td class="ln">14:05:02.802</td><td class="ln lu">processing:11</td><td class="lvl-info">authorize rrn=633209955 amount=90000 issuer=bank-07</td></tr>
+<tr class=""><td class="ln">14:05:03.871</td><td class="ln lu">processing:12</td><td class="lvl-info">authorize rrn=633209955 APPROVED took 1069ms</td></tr>
+<tr class=""><td class="ln">14:05:03.950</td><td class="ln ls">backend:22</td><td class="lvl-info">response sent</td></tr>
+</tbody></table></details>
+
+<footer><span>🔒 15 personal data items redacted</span><span>Generated by ticket-to-evidence v0.1.0 · 2026-12-01T08:02:14.640Z</span></footer>
+</div></body></html>

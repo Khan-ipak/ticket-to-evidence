@@ -1,0 +1,1223 @@
+{
+  "tool": {
+    "name": "ticket-to-evidence",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-12-01T08:02:14.640Z",
+  "lang": "en",
+  "tzOffsetMin": 300,
+  "ticket": {
+    "id": "SUP-48213",
+    "title": "SUP-48213: Двойное списание при переводе на карту",
+    "text": "# SUP-48213: Двойное списание при переводе на карту\n\nКанал: колл-центр, обращение принято 28.11.2026 15:10\nКлиент: Азизов Б., тел. +998 *** ** 67, email b***@example.com\nУстройство: Samsung Galaxy A54, Android 14, версия приложения 4.12.0\n\nСо слов клиента:\n28.11.2026 около 14:02 отправлял перевод 1 500 000 сум с карты 8600 **** **** 9012 на карту друга.\nПосле нажатия «Перевести» приложение долго крутило загрузку и показало «Что-то пошло не так».\nНажал «Повторить» — перевод прошёл. Через минуту пришли два SMS о списании, с карты списали дважды.\nПросит вернуть лишнее списание.\n\nШаги:\n1. Главная → Переводы → На карту\n2. Ввести номер карты получателя и сумму 1 500 000 сум\n3. Нажать «Перевести»\n4. Дождаться ошибки и нажать «Повторить»\n",
+    "incidentAt": 1795856520000,
+    "windowStart": 1795855620000,
+    "windowEnd": 1795857420000,
+    "amounts": [
+      1500000
+    ],
+    "currency": "UZS",
+    "platform": "android",
+    "appVersion": "4.12.0",
+    "device": "Samsung Galaxy A54",
+    "symptoms": [
+      "double_charge",
+      "hang",
+      "error_shown",
+      "slow"
+    ],
+    "steps": [
+      "Главная → Переводы → На карту",
+      "Ввести номер карты получателя и сумму 1 500 000 сум",
+      "Нажать «Перевести»",
+      "Дождаться ошибки и нажать «Повторить»"
+    ]
+  },
+  "sources": [
+    {
+      "name": "logcat",
+      "path": "logcat.txt",
+      "lane": "client",
+      "format": "logcat",
+      "lines": 29,
+      "events": 28,
+      "inWindow": 28
+    },
+    {
+      "name": "backend",
+      "path": "backend.jsonl",
+      "lane": "server",
+      "format": "jsonl",
+      "lines": 23,
+      "events": 22,
+      "inWindow": 22
+    },
+    {
+      "name": "processing",
+      "path": "processing.log",
+      "lane": "upstream",
+      "format": "text",
+      "lines": 13,
+      "events": 12,
+      "inWindow": 12
+    }
+  ],
+  "timeline": [
+    {
+      "id": "backend:1",
+      "source": "backend",
+      "lane": "server",
+      "line": 1,
+      "ts": 1795856292330,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "request received",
+      "raw": "{\"ts\":\"2026-11-28T08:58:12.330Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"request received\",\"requestId\":\"req-a01b77\",\"method\":\"POST\",\"path\":\"/api/v2/transfers/p2p\",\"idempotencyKey\":\"5b1e9c3a-1f0e-4c1e-9a77-3e2f1d0c9b11\",\"amount\":250000,\"userId\":\"u-10233\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-a01b77",
+        "method": "POST",
+        "path": "/api/v2/transfers/p2p",
+        "idempotencyKey": "5b1e9c3a-1f0e-4c1e-9a77-3e2f1d0c9b11",
+        "amount": "250000",
+        "userId": "u-10233"
+      }
+    },
+    {
+      "id": "processing:1",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 1,
+      "ts": 1795856292402,
+      "level": "info",
+      "message": "authorize rrn=633209701 amount=250000 issuer=bank-07",
+      "raw": "2026-11-28T08:58:12.402Z INFO  authorize rrn=633209701 amount=250000 issuer=bank-07",
+      "fields": {
+        "rrn": "633209701",
+        "amount": "250000",
+        "issuer": "bank-07"
+      }
+    },
+    {
+      "id": "processing:2",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 2,
+      "ts": 1795856293311,
+      "level": "info",
+      "message": "authorize rrn=633209701 APPROVED took 909ms",
+      "raw": "2026-11-28T08:58:13.311Z INFO  authorize rrn=633209701 APPROVED took 909ms",
+      "fields": {
+        "rrn": "633209701",
+        "latencyMs": "909"
+      }
+    },
+    {
+      "id": "backend:2",
+      "source": "backend",
+      "lane": "server",
+      "line": 2,
+      "ts": 1795856293401,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "response sent",
+      "raw": "{\"ts\":\"2026-11-28T08:58:13.401Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"response sent\",\"requestId\":\"req-a01b77\",\"path\":\"/api/v2/transfers/p2p\",\"status\":200,\"latencyMs\":1071}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-a01b77",
+        "path": "/api/v2/transfers/p2p",
+        "status": "200",
+        "latencyMs": "1071"
+      }
+    },
+    {
+      "id": "processing:3",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 3,
+      "ts": 1795856405120,
+      "level": "info",
+      "message": "authorize rrn=633209788 amount=45000 issuer=bank-02",
+      "raw": "2026-11-28T09:00:05.120Z INFO  authorize rrn=633209788 amount=45000 issuer=bank-02",
+      "fields": {
+        "rrn": "633209788",
+        "amount": "45000",
+        "issuer": "bank-02"
+      }
+    },
+    {
+      "id": "processing:4",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 4,
+      "ts": 1795856406188,
+      "level": "info",
+      "message": "authorize rrn=633209788 APPROVED took 1068ms",
+      "raw": "2026-11-28T09:00:06.188Z INFO  authorize rrn=633209788 APPROVED took 1068ms",
+      "fields": {
+        "rrn": "633209788",
+        "latencyMs": "1068"
+      }
+    },
+    {
+      "id": "backend:3",
+      "source": "backend",
+      "lane": "server",
+      "line": 3,
+      "ts": 1795856441118,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "response sent",
+      "raw": "{\"ts\":\"2026-11-28T09:00:41.118Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"response sent\",\"requestId\":\"req-c3d410\",\"method\":\"GET\",\"path\":\"/api/v1/accounts/balance\",\"status\":200,\"latencyMs\":88}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-c3d410",
+        "method": "GET",
+        "path": "/api/v1/accounts/balance",
+        "status": "200",
+        "latencyMs": "88"
+      }
+    },
+    {
+      "id": "logcat:1",
+      "source": "logcat",
+      "lane": "client",
+      "line": 1,
+      "ts": 1795856502118,
+      "level": "info",
+      "tag": "ActivityManager",
+      "message": "Start proc 8121:com.demobank.mobile/u0a245 for activity {com.demobank.mobile/.MainActivity}",
+      "raw": "11-28 14:01:42.118  8121  8121 I ActivityManager: Start proc 8121:com.demobank.mobile/u0a245 for activity {com.demobank.mobile/.MainActivity}",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:2",
+      "source": "logcat",
+      "lane": "client",
+      "line": 2,
+      "ts": 1795856504903,
+      "level": "debug",
+      "tag": "MainActivity",
+      "message": "onResume",
+      "raw": "11-28 14:01:44.903  8121  8121 D MainActivity: onResume",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:3",
+      "source": "logcat",
+      "lane": "client",
+      "line": 3,
+      "ts": 1795856505311,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "--> GET https://api.demobank.example/api/v1/accounts/balance",
+      "raw": "11-28 14:01:45.311  8121  8160 I okhttp.OkHttpClient: --> GET https://api.demobank.example/api/v1/accounts/balance",
+      "fields": {
+        "pid": "8121",
+        "method": "GET",
+        "path": "/api/v1/accounts/balance",
+        "direction": "request"
+      }
+    },
+    {
+      "id": "backend:4",
+      "source": "backend",
+      "lane": "server",
+      "line": 4,
+      "ts": 1795856505502,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "response sent",
+      "raw": "{\"ts\":\"2026-11-28T09:01:45.502Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"response sent\",\"requestId\":\"req-6e0f12\",\"method\":\"GET\",\"path\":\"/api/v1/accounts/balance\",\"status\":200,\"latencyMs\":91,\"userId\":\"u-55120\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-6e0f12",
+        "method": "GET",
+        "path": "/api/v1/accounts/balance",
+        "status": "200",
+        "latencyMs": "91",
+        "userId": "u-55120"
+      }
+    },
+    {
+      "id": "logcat:4",
+      "source": "logcat",
+      "lane": "client",
+      "line": 4,
+      "ts": 1795856505612,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "<-- 200 OK https://api.demobank.example/api/v1/accounts/balance (301ms)",
+      "raw": "11-28 14:01:45.612  8121  8160 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v1/accounts/balance (301ms)",
+      "fields": {
+        "pid": "8121",
+        "status": "200",
+        "path": "/api/v1/accounts/balance",
+        "latencyMs": "301",
+        "direction": "response"
+      }
+    },
+    {
+      "id": "logcat:5",
+      "source": "logcat",
+      "lane": "client",
+      "line": 5,
+      "ts": 1795856508530,
+      "level": "debug",
+      "tag": "TransferScreen",
+      "message": "open p2p transfer screen",
+      "raw": "11-28 14:01:48.530  8121  8121 D TransferScreen: open p2p transfer screen",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:6",
+      "source": "logcat",
+      "lane": "client",
+      "line": 6,
+      "ts": 1795856519204,
+      "level": "info",
+      "tag": "TransferViewModel",
+      "message": "confirm screen shown amount=1500000 currency=UZS recipient=card:9860****4417",
+      "raw": "11-28 14:01:59.204  8121  8121 I TransferViewModel: confirm screen shown amount=1500000 currency=UZS recipient=card:9860****4417",
+      "fields": {
+        "pid": "8121",
+        "amount": "1500000",
+        "currency": "UZS",
+        "recipient": "card:9860****4417"
+      }
+    },
+    {
+      "id": "logcat:7",
+      "source": "logcat",
+      "lane": "client",
+      "line": 7,
+      "ts": 1795856523402,
+      "level": "info",
+      "tag": "TransferViewModel",
+      "message": "submit transfer requestId=req-7f3a2c amount=1500000 idempotencyKey=null",
+      "raw": "11-28 14:02:03.402  8121  8155 I TransferViewModel: submit transfer requestId=req-7f3a2c amount=1500000 idempotencyKey=null",
+      "fields": {
+        "pid": "8121",
+        "requestId": "req-7f3a2c",
+        "amount": "1500000",
+        "idempotencyKey": "null"
+      }
+    },
+    {
+      "id": "logcat:8",
+      "source": "logcat",
+      "lane": "client",
+      "line": 8,
+      "ts": 1795856523405,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "--> POST https://api.demobank.example/api/v2/transfers/p2p",
+      "raw": "11-28 14:02:03.405  8121  8160 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v2/transfers/p2p",
+      "fields": {
+        "pid": "8121",
+        "method": "POST",
+        "path": "/api/v2/transfers/p2p",
+        "direction": "request"
+      }
+    },
+    {
+      "id": "logcat:9",
+      "source": "logcat",
+      "lane": "client",
+      "line": 9,
+      "ts": 1795856523405,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "X-Request-Id: req-7f3a2c",
+      "raw": "11-28 14:02:03.405  8121  8160 I okhttp.OkHttpClient: X-Request-Id: req-7f3a2c",
+      "fields": {
+        "pid": "8121",
+        "requestId": "req-7f3a2c"
+      }
+    },
+    {
+      "id": "logcat:10",
+      "source": "logcat",
+      "lane": "client",
+      "line": 10,
+      "ts": 1795856523406,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "Authorization: Bearer [JWT]",
+      "raw": "11-28 14:02:03.406  8121  8160 I okhttp.OkHttpClient: Authorization: Bearer [JWT]",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:11",
+      "source": "logcat",
+      "lane": "client",
+      "line": 11,
+      "ts": 1795856523406,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "{\"fromCard\":\"8600 **** **** 9012\",\"toCard\":\"9860****4417\",\"amount\":1500000,\"phone\":\"+998 *** ** 67\"}",
+      "raw": "11-28 14:02:03.406  8121  8160 I okhttp.OkHttpClient: {\"fromCard\":\"8600 **** **** 9012\",\"toCard\":\"9860****4417\",\"amount\":1500000,\"phone\":\"+998 *** ** 67\"}",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:12",
+      "source": "logcat",
+      "lane": "client",
+      "line": 12,
+      "ts": 1795856523407,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "--> END POST (118-byte body)",
+      "raw": "11-28 14:02:03.407  8121  8160 I okhttp.OkHttpClient: --> END POST (118-byte body)",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "backend:5",
+      "source": "backend",
+      "lane": "server",
+      "line": 5,
+      "ts": 1795856523611,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "request received",
+      "raw": "{\"ts\":\"2026-11-28T09:02:03.611Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"request received\",\"requestId\":\"req-7f3a2c\",\"method\":\"POST\",\"path\":\"/api/v2/transfers/p2p\",\"idempotencyKey\":null,\"amount\":1500000,\"userId\":\"u-55120\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c",
+        "method": "POST",
+        "path": "/api/v2/transfers/p2p",
+        "idempotencyKey": "null",
+        "amount": "1500000",
+        "userId": "u-55120"
+      }
+    },
+    {
+      "id": "backend:6",
+      "source": "backend",
+      "lane": "server",
+      "line": 6,
+      "ts": 1795856523640,
+      "level": "warn",
+      "tag": "transfer-api",
+      "message": "Idempotency-Key header missing, duplicate check skipped",
+      "raw": "{\"ts\":\"2026-11-28T09:02:03.640Z\",\"level\":\"warn\",\"service\":\"transfer-api\",\"msg\":\"Idempotency-Key header missing, duplicate check skipped\",\"requestId\":\"req-7f3a2c\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c"
+      }
+    },
+    {
+      "id": "backend:7",
+      "source": "backend",
+      "lane": "server",
+      "line": 7,
+      "ts": 1795856523702,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "debit hold placed",
+      "raw": "{\"ts\":\"2026-11-28T09:02:03.702Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"debit hold placed\",\"requestId\":\"req-7f3a2c\",\"transferId\":\"TR-20261128-001876\",\"amount\":1500000}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c",
+        "operationId": "TR-20261128-001876",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "backend:8",
+      "source": "backend",
+      "lane": "server",
+      "line": 8,
+      "ts": 1795856523715,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "calling processing authorize",
+      "raw": "{\"ts\":\"2026-11-28T09:02:03.715Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"calling processing authorize\",\"requestId\":\"req-7f3a2c\",\"transferId\":\"TR-20261128-001876\",\"upstream\":\"processing\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c",
+        "operationId": "TR-20261128-001876",
+        "upstream": "processing"
+      }
+    },
+    {
+      "id": "processing:5",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 5,
+      "ts": 1795856523731,
+      "level": "info",
+      "message": "authorize rrn=633209871 card=8600 **** **** 9012 amount=1500000 issuer=bank-03",
+      "raw": "2026-11-28T09:02:03.731Z INFO  authorize rrn=633209871 card=8600 **** **** 9012 amount=1500000 issuer=bank-03",
+      "fields": {
+        "rrn": "633209871",
+        "card": "8600 **** **** 9012",
+        "amount": "1500000",
+        "issuer": "bank-03"
+      }
+    },
+    {
+      "id": "processing:6",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 6,
+      "ts": 1795856523733,
+      "level": "warn",
+      "message": "issuer bank-03 host slow, queue depth=412",
+      "raw": "2026-11-28T09:02:03.733Z WARN  issuer bank-03 host slow, queue depth=412",
+      "fields": {
+        "depth": "412"
+      }
+    },
+    {
+      "id": "logcat:13",
+      "source": "logcat",
+      "lane": "client",
+      "line": 13,
+      "ts": 1795856530002,
+      "level": "debug",
+      "tag": "ProgressView",
+      "message": "still loading (6.6s)",
+      "raw": "11-28 14:02:10.002  8121  8121 D ProgressView: still loading (6.6s)",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:14",
+      "source": "logcat",
+      "lane": "client",
+      "line": 14,
+      "ts": 1795856540004,
+      "level": "debug",
+      "tag": "ProgressView",
+      "message": "still loading (16.6s)",
+      "raw": "11-28 14:02:20.004  8121  8121 D ProgressView: still loading (16.6s)",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "processing:7",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 7,
+      "ts": 1795856541010,
+      "level": "warn",
+      "message": "issuer bank-03 host slow, queue depth=655",
+      "raw": "2026-11-28T09:02:21.010Z WARN  issuer bank-03 host slow, queue depth=655",
+      "fields": {
+        "depth": "655"
+      }
+    },
+    {
+      "id": "logcat:15",
+      "source": "logcat",
+      "lane": "client",
+      "line": 15,
+      "ts": 1795856550004,
+      "level": "debug",
+      "tag": "ProgressView",
+      "message": "still loading (26.6s)",
+      "raw": "11-28 14:02:30.004  8121  8121 D ProgressView: still loading (26.6s)",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:16",
+      "source": "logcat",
+      "lane": "client",
+      "line": 16,
+      "ts": 1795856553419,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "<-- HTTP FAILED: java.net.SocketTimeoutException: timeout",
+      "raw": "11-28 14:02:33.419  8121  8160 I okhttp.OkHttpClient: <-- HTTP FAILED: java.net.SocketTimeoutException: timeout",
+      "fields": {
+        "pid": "8121",
+        "error": "SocketTimeoutException",
+        "direction": "response"
+      }
+    },
+    {
+      "id": "logcat:17",
+      "source": "logcat",
+      "lane": "client",
+      "line": 17,
+      "ts": 1795856553421,
+      "level": "error",
+      "tag": "TransferViewModel",
+      "message": "transfer failed requestId=req-7f3a2c error=SocketTimeoutException, showing generic error",
+      "raw": "11-28 14:02:33.421  8121  8155 E TransferViewModel: transfer failed requestId=req-7f3a2c error=SocketTimeoutException, showing generic error",
+      "fields": {
+        "pid": "8121",
+        "requestId": "req-7f3a2c",
+        "error": "SocketTimeoutException"
+      }
+    },
+    {
+      "id": "logcat:18",
+      "source": "logcat",
+      "lane": "client",
+      "line": 18,
+      "ts": 1795856553512,
+      "level": "info",
+      "tag": "ErrorDialog",
+      "message": "show title=\"Что-то пошло не так\" action=retry",
+      "raw": "11-28 14:02:33.512  8121  8121 I ErrorDialog: show title=\"Что-то пошло не так\" action=retry",
+      "fields": {
+        "pid": "8121",
+        "title": "Что-то пошло не так",
+        "action": "retry"
+      }
+    },
+    {
+      "id": "processing:8",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 8,
+      "ts": 1795856556519,
+      "level": "info",
+      "message": "authorize rrn=633209871 APPROVED took 32788ms",
+      "raw": "2026-11-28T09:02:36.519Z INFO  authorize rrn=633209871 APPROVED took 32788ms",
+      "fields": {
+        "rrn": "633209871",
+        "latencyMs": "32788"
+      }
+    },
+    {
+      "id": "backend:9",
+      "source": "backend",
+      "lane": "server",
+      "line": 9,
+      "ts": 1795856556530,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "processing authorize response",
+      "raw": "{\"ts\":\"2026-11-28T09:02:36.530Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"processing authorize response\",\"requestId\":\"req-7f3a2c\",\"transferId\":\"TR-20261128-001876\",\"upstreamLatencyMs\":32815,\"result\":\"APPROVED\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c",
+        "operationId": "TR-20261128-001876",
+        "upstreamLatencyMs": "32815",
+        "state": "APPROVED"
+      }
+    },
+    {
+      "id": "backend:10",
+      "source": "backend",
+      "lane": "server",
+      "line": 10,
+      "ts": 1795856556601,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "transfer completed",
+      "raw": "{\"ts\":\"2026-11-28T09:02:36.601Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"transfer completed\",\"requestId\":\"req-7f3a2c\",\"transferId\":\"TR-20261128-001876\",\"state\":\"COMPLETED\",\"amount\":1500000}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c",
+        "operationId": "TR-20261128-001876",
+        "state": "COMPLETED",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "backend:11",
+      "source": "backend",
+      "lane": "server",
+      "line": 11,
+      "ts": 1795856556604,
+      "level": "warn",
+      "tag": "transfer-api",
+      "message": "response not delivered: client closed request",
+      "raw": "{\"ts\":\"2026-11-28T09:02:36.604Z\",\"level\":\"warn\",\"service\":\"transfer-api\",\"msg\":\"response not delivered: client closed request\",\"requestId\":\"req-7f3a2c\",\"path\":\"/api/v2/transfers/p2p\",\"status\":499,\"latencyMs\":32993}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-7f3a2c",
+        "path": "/api/v2/transfers/p2p",
+        "status": "499",
+        "latencyMs": "32993"
+      }
+    },
+    {
+      "id": "logcat:19",
+      "source": "logcat",
+      "lane": "client",
+      "line": 19,
+      "ts": 1795856561877,
+      "level": "info",
+      "tag": "ErrorDialog",
+      "message": "retry tapped",
+      "raw": "11-28 14:02:41.877  8121  8121 I ErrorDialog: retry tapped",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "logcat:20",
+      "source": "logcat",
+      "lane": "client",
+      "line": 20,
+      "ts": 1795856561880,
+      "level": "info",
+      "tag": "TransferViewModel",
+      "message": "submit transfer requestId=req-91bc0e amount=1500000 idempotencyKey=null",
+      "raw": "11-28 14:02:41.880  8121  8155 I TransferViewModel: submit transfer requestId=req-91bc0e amount=1500000 idempotencyKey=null",
+      "fields": {
+        "pid": "8121",
+        "requestId": "req-91bc0e",
+        "amount": "1500000",
+        "idempotencyKey": "null"
+      }
+    },
+    {
+      "id": "logcat:21",
+      "source": "logcat",
+      "lane": "client",
+      "line": 21,
+      "ts": 1795856561882,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "--> POST https://api.demobank.example/api/v2/transfers/p2p",
+      "raw": "11-28 14:02:41.882  8121  8162 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v2/transfers/p2p",
+      "fields": {
+        "pid": "8121",
+        "method": "POST",
+        "path": "/api/v2/transfers/p2p",
+        "direction": "request"
+      }
+    },
+    {
+      "id": "logcat:22",
+      "source": "logcat",
+      "lane": "client",
+      "line": 22,
+      "ts": 1795856561882,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "X-Request-Id: req-91bc0e",
+      "raw": "11-28 14:02:41.882  8121  8162 I okhttp.OkHttpClient: X-Request-Id: req-91bc0e",
+      "fields": {
+        "pid": "8121",
+        "requestId": "req-91bc0e"
+      }
+    },
+    {
+      "id": "logcat:23",
+      "source": "logcat",
+      "lane": "client",
+      "line": 23,
+      "ts": 1795856561883,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "--> END POST (118-byte body)",
+      "raw": "11-28 14:02:41.883  8121  8162 I okhttp.OkHttpClient: --> END POST (118-byte body)",
+      "fields": {
+        "pid": "8121"
+      }
+    },
+    {
+      "id": "backend:12",
+      "source": "backend",
+      "lane": "server",
+      "line": 12,
+      "ts": 1795856562090,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "request received",
+      "raw": "{\"ts\":\"2026-11-28T09:02:42.090Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"request received\",\"requestId\":\"req-91bc0e\",\"method\":\"POST\",\"path\":\"/api/v2/transfers/p2p\",\"idempotencyKey\":null,\"amount\":1500000,\"userId\":\"u-55120\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e",
+        "method": "POST",
+        "path": "/api/v2/transfers/p2p",
+        "idempotencyKey": "null",
+        "amount": "1500000",
+        "userId": "u-55120"
+      }
+    },
+    {
+      "id": "backend:13",
+      "source": "backend",
+      "lane": "server",
+      "line": 13,
+      "ts": 1795856562101,
+      "level": "warn",
+      "tag": "transfer-api",
+      "message": "Idempotency-Key header missing, duplicate check skipped",
+      "raw": "{\"ts\":\"2026-11-28T09:02:42.101Z\",\"level\":\"warn\",\"service\":\"transfer-api\",\"msg\":\"Idempotency-Key header missing, duplicate check skipped\",\"requestId\":\"req-91bc0e\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e"
+      }
+    },
+    {
+      "id": "backend:14",
+      "source": "backend",
+      "lane": "server",
+      "line": 14,
+      "ts": 1795856562160,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "debit hold placed",
+      "raw": "{\"ts\":\"2026-11-28T09:02:42.160Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"debit hold placed\",\"requestId\":\"req-91bc0e\",\"transferId\":\"TR-20261128-001877\",\"amount\":1500000}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e",
+        "operationId": "TR-20261128-001877",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "backend:15",
+      "source": "backend",
+      "lane": "server",
+      "line": 15,
+      "ts": 1795856562171,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "calling processing authorize",
+      "raw": "{\"ts\":\"2026-11-28T09:02:42.171Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"calling processing authorize\",\"requestId\":\"req-91bc0e\",\"transferId\":\"TR-20261128-001877\",\"upstream\":\"processing\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e",
+        "operationId": "TR-20261128-001877",
+        "upstream": "processing"
+      }
+    },
+    {
+      "id": "processing:9",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 9,
+      "ts": 1795856562180,
+      "level": "info",
+      "message": "authorize rrn=633209902 card=8600 **** **** 9012 amount=1500000 issuer=bank-03",
+      "raw": "2026-11-28T09:02:42.180Z INFO  authorize rrn=633209902 card=8600 **** **** 9012 amount=1500000 issuer=bank-03",
+      "fields": {
+        "rrn": "633209902",
+        "card": "8600 **** **** 9012",
+        "amount": "1500000",
+        "issuer": "bank-03"
+      }
+    },
+    {
+      "id": "processing:10",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 10,
+      "ts": 1795856563390,
+      "level": "info",
+      "message": "authorize rrn=633209902 APPROVED took 1210ms",
+      "raw": "2026-11-28T09:02:43.390Z INFO  authorize rrn=633209902 APPROVED took 1210ms",
+      "fields": {
+        "rrn": "633209902",
+        "latencyMs": "1210"
+      }
+    },
+    {
+      "id": "backend:16",
+      "source": "backend",
+      "lane": "server",
+      "line": 16,
+      "ts": 1795856563402,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "processing authorize response",
+      "raw": "{\"ts\":\"2026-11-28T09:02:43.402Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"processing authorize response\",\"requestId\":\"req-91bc0e\",\"transferId\":\"TR-20261128-001877\",\"upstreamLatencyMs\":1231,\"result\":\"APPROVED\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e",
+        "operationId": "TR-20261128-001877",
+        "upstreamLatencyMs": "1231",
+        "state": "APPROVED"
+      }
+    },
+    {
+      "id": "backend:17",
+      "source": "backend",
+      "lane": "server",
+      "line": 17,
+      "ts": 1795856563470,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "transfer completed",
+      "raw": "{\"ts\":\"2026-11-28T09:02:43.470Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"transfer completed\",\"requestId\":\"req-91bc0e\",\"transferId\":\"TR-20261128-001877\",\"state\":\"COMPLETED\",\"amount\":1500000}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e",
+        "operationId": "TR-20261128-001877",
+        "state": "COMPLETED",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "backend:18",
+      "source": "backend",
+      "lane": "server",
+      "line": 18,
+      "ts": 1795856563511,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "response sent",
+      "raw": "{\"ts\":\"2026-11-28T09:02:43.511Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"response sent\",\"requestId\":\"req-91bc0e\",\"path\":\"/api/v2/transfers/p2p\",\"status\":200,\"latencyMs\":1421}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-91bc0e",
+        "path": "/api/v2/transfers/p2p",
+        "status": "200",
+        "latencyMs": "1421"
+      }
+    },
+    {
+      "id": "logcat:24",
+      "source": "logcat",
+      "lane": "client",
+      "line": 24,
+      "ts": 1795856563731,
+      "level": "info",
+      "tag": "okhttp.OkHttpClient",
+      "message": "<-- 200 OK https://api.demobank.example/api/v2/transfers/p2p (1849ms)",
+      "raw": "11-28 14:02:43.731  8121  8162 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/p2p (1849ms)",
+      "fields": {
+        "pid": "8121",
+        "status": "200",
+        "path": "/api/v2/transfers/p2p",
+        "latencyMs": "1849",
+        "direction": "response"
+      }
+    },
+    {
+      "id": "logcat:25",
+      "source": "logcat",
+      "lane": "client",
+      "line": 25,
+      "ts": 1795856563740,
+      "level": "info",
+      "tag": "TransferViewModel",
+      "message": "transfer success requestId=req-91bc0e transferId=TR-20261128-001877",
+      "raw": "11-28 14:02:43.740  8121  8155 I TransferViewModel: transfer success requestId=req-91bc0e transferId=TR-20261128-001877",
+      "fields": {
+        "pid": "8121",
+        "requestId": "req-91bc0e",
+        "operationId": "TR-20261128-001877"
+      }
+    },
+    {
+      "id": "logcat:26",
+      "source": "logcat",
+      "lane": "client",
+      "line": 26,
+      "ts": 1795856563802,
+      "level": "info",
+      "tag": "SuccessScreen",
+      "message": "show amount=1500000",
+      "raw": "11-28 14:02:43.802  8121  8121 I SuccessScreen: show amount=1500000",
+      "fields": {
+        "pid": "8121",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "backend:19",
+      "source": "backend",
+      "lane": "server",
+      "line": 19,
+      "ts": 1795856599880,
+      "level": "info",
+      "tag": "notify",
+      "message": "push sent type=DEBIT",
+      "raw": "{\"ts\":\"2026-11-28T09:03:19.880Z\",\"level\":\"info\",\"service\":\"notify\",\"msg\":\"push sent type=DEBIT\",\"transferId\":\"TR-20261128-001876\",\"userId\":\"u-55120\"}",
+      "fields": {
+        "service": "notify",
+        "operationId": "TR-20261128-001876",
+        "userId": "u-55120",
+        "type": "DEBIT"
+      }
+    },
+    {
+      "id": "backend:20",
+      "source": "backend",
+      "lane": "server",
+      "line": 20,
+      "ts": 1795856599884,
+      "level": "info",
+      "tag": "notify",
+      "message": "push sent type=DEBIT",
+      "raw": "{\"ts\":\"2026-11-28T09:03:19.884Z\",\"level\":\"info\",\"service\":\"notify\",\"msg\":\"push sent type=DEBIT\",\"transferId\":\"TR-20261128-001877\",\"userId\":\"u-55120\"}",
+      "fields": {
+        "service": "notify",
+        "operationId": "TR-20261128-001877",
+        "userId": "u-55120",
+        "type": "DEBIT"
+      }
+    },
+    {
+      "id": "logcat:27",
+      "source": "logcat",
+      "lane": "client",
+      "line": 27,
+      "ts": 1795856600004,
+      "level": "info",
+      "tag": "PushReceiver",
+      "message": "push received type=DEBIT amount=1500000",
+      "raw": "11-28 14:03:20.004  8121  8121 I PushReceiver: push received type=DEBIT amount=1500000",
+      "fields": {
+        "pid": "8121",
+        "type": "DEBIT",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "logcat:28",
+      "source": "logcat",
+      "lane": "client",
+      "line": 28,
+      "ts": 1795856600010,
+      "level": "info",
+      "tag": "PushReceiver",
+      "message": "push received type=DEBIT amount=1500000",
+      "raw": "11-28 14:03:20.010  8121  8121 I PushReceiver: push received type=DEBIT amount=1500000",
+      "fields": {
+        "pid": "8121",
+        "type": "DEBIT",
+        "amount": "1500000"
+      }
+    },
+    {
+      "id": "backend:21",
+      "source": "backend",
+      "lane": "server",
+      "line": 21,
+      "ts": 1795856702771,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "request received",
+      "raw": "{\"ts\":\"2026-11-28T09:05:02.771Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"request received\",\"requestId\":\"req-e9a3f0\",\"method\":\"POST\",\"path\":\"/api/v2/transfers/p2p\",\"idempotencyKey\":\"0c7d2b4e-8f61-4a5a-b1d2-77c0e3f4a5b6\",\"amount\":90000,\"userId\":\"u-77810\"}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-e9a3f0",
+        "method": "POST",
+        "path": "/api/v2/transfers/p2p",
+        "idempotencyKey": "0c7d2b4e-8f61-4a5a-b1d2-77c0e3f4a5b6",
+        "amount": "90000",
+        "userId": "u-77810"
+      }
+    },
+    {
+      "id": "processing:11",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 11,
+      "ts": 1795856702802,
+      "level": "info",
+      "message": "authorize rrn=633209955 amount=90000 issuer=bank-07",
+      "raw": "2026-11-28T09:05:02.802Z INFO  authorize rrn=633209955 amount=90000 issuer=bank-07",
+      "fields": {
+        "rrn": "633209955",
+        "amount": "90000",
+        "issuer": "bank-07"
+      }
+    },
+    {
+      "id": "processing:12",
+      "source": "processing",
+      "lane": "upstream",
+      "line": 12,
+      "ts": 1795856703871,
+      "level": "info",
+      "message": "authorize rrn=633209955 APPROVED took 1069ms",
+      "raw": "2026-11-28T09:05:03.871Z INFO  authorize rrn=633209955 APPROVED took 1069ms",
+      "fields": {
+        "rrn": "633209955",
+        "latencyMs": "1069"
+      }
+    },
+    {
+      "id": "backend:22",
+      "source": "backend",
+      "lane": "server",
+      "line": 22,
+      "ts": 1795856703950,
+      "level": "info",
+      "tag": "transfer-api",
+      "message": "response sent",
+      "raw": "{\"ts\":\"2026-11-28T09:05:03.950Z\",\"level\":\"info\",\"service\":\"transfer-api\",\"msg\":\"response sent\",\"requestId\":\"req-e9a3f0\",\"path\":\"/api/v2/transfers/p2p\",\"status\":200,\"latencyMs\":1179}",
+      "fields": {
+        "service": "transfer-api",
+        "requestId": "req-e9a3f0",
+        "path": "/api/v2/transfers/p2p",
+        "status": "200",
+        "latencyMs": "1179"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "rule": "duplicate_operation",
+      "title": "The same money operation was executed twice",
+      "severity": "critical",
+      "confidence": 0.96,
+      "summary": "Two /api/v2/transfers/p2p requests 38.5 s apart were both executed (TR-20261128-001876, TR-20261128-001877): requests carry no idempotency key, so the backend cannot tell a retry from a new transfer.",
+      "evidence": [
+        {
+          "eventId": "backend:5",
+          "note": "1st request req-7f3a2c, amount 1500000, no idempotency key"
+        },
+        {
+          "eventId": "backend:10",
+          "note": "executed as TR-20261128-001876"
+        },
+        {
+          "eventId": "logcat:19",
+          "note": "Customer taps \"Retry\" after the error"
+        },
+        {
+          "eventId": "logcat:21",
+          "note": "App sends the operation again as a new request req-91bc0e"
+        },
+        {
+          "eventId": "backend:12",
+          "note": "2nd request req-91bc0e 38.5 s later, same amount 1500000, no idempotency key"
+        },
+        {
+          "eventId": "backend:13",
+          "note": "Backend explicitly skips the duplicate check"
+        },
+        {
+          "eventId": "backend:17",
+          "note": "executed again as TR-20261128-001877: the customer is charged twice"
+        }
+      ],
+      "explains": [
+        "double_charge"
+      ],
+      "recommendations": [
+        "Refund/reverse the duplicate operation TR-20261128-001877 and notify the customer.",
+        "Make Idempotency-Key mandatory on money-moving endpoints; reject requests without it (HTTP 400).",
+        "Generate the key once per user intent (on the confirm screen) and reuse it for every retry.",
+        "Add a backend safety net: block an identical transfer (same sender, recipient, amount) within N minutes without explicit confirmation."
+      ],
+      "facts": {
+        "firstOp": "TR-20261128-001876",
+        "duplicateOp": "TR-20261128-001877",
+        "amount": "1500000",
+        "gapMs": 38479
+      }
+    },
+    {
+      "rule": "client_timeout_server_success",
+      "title": "App reported failure, but the server completed the operation",
+      "severity": "high",
+      "confidence": 0.93,
+      "summary": "The client timeout (30 s) is shorter than the time the backend needed (33 s). The user saw an error while the money operation actually succeeded.",
+      "evidence": [
+        {
+          "eventId": "logcat:8",
+          "note": "App sends POST /api/v2/transfers/p2p (requestId req-7f3a2c)"
+        },
+        {
+          "eventId": "backend:5",
+          "note": "Backend receives the same request"
+        },
+        {
+          "eventId": "logcat:16",
+          "note": "App gives up after 30 s and reports a failure"
+        },
+        {
+          "eventId": "backend:10",
+          "note": "…but the backend completes the operation 3.2 s later"
+        },
+        {
+          "eventId": "backend:11",
+          "note": "Server notices the client already disconnected"
+        }
+      ],
+      "explains": [
+        "hang",
+        "error_shown",
+        "slow"
+      ],
+      "recommendations": [
+        "Never show a terminal error for a money operation after a client timeout: show \"status is being confirmed\" and poll the operation status by its id.",
+        "Align timeouts: client timeout must exceed server/upstream timeout (now 30 s vs 33 s), or switch to async 202 + status polling."
+      ],
+      "leadsTo": [
+        "duplicate_operation"
+      ],
+      "facts": {
+        "clientTimeoutMs": 30014,
+        "serverMs": 32990,
+        "path": "/api/v2/transfers/p2p",
+        "requestId": "req-7f3a2c"
+      }
+    },
+    {
+      "rule": "slow_dependency",
+      "title": "Latency spike in external dependency (processing)",
+      "severity": "high",
+      "confidence": 0.9,
+      "summary": "External dependency (processing) answered in 32.8 s (typical: 1.1 s, ×31).",
+      "evidence": [
+        {
+          "eventId": "processing:8",
+          "note": "processing took 32.8 s"
+        }
+      ],
+      "explains": [
+        "slow",
+        "hang"
+      ],
+      "recommendations": [
+        "Check processing health/SLA for this period and add a latency alert (p99 > 10 s).",
+        "Add a circuit breaker / bounded timeout towards this dependency with a clear \"pending\" outcome."
+      ],
+      "leadsTo": [
+        "client_timeout_server_success",
+        "server_errors"
+      ],
+      "facts": {
+        "maxLatencyMs": 32788,
+        "source": "processing",
+        "medianMs": 1069
+      }
+    }
+  ],
+  "rootCause": {
+    "chain": [
+      "slow_dependency",
+      "client_timeout_server_success",
+      "duplicate_operation"
+    ],
+    "narrative": "1. Latency spike in external dependency (processing). External dependency (processing) answered in 32.8 s (typical: 1.1 s, ×31).\n2. App reported failure, but the server completed the operation. The client timeout (30 s) is shorter than the time the backend needed (33 s). The user saw an error while the money operation actually succeeded.\n3. The same money operation was executed twice. Two /api/v2/transfers/p2p requests 38.5 s apart were both executed (TR-20261128-001876, TR-20261128-001877): requests carry no idempotency key, so the backend cannot tell a retry from a new transfer.",
+    "confidence": 0.9
+  },
+  "unexplained": [],
+  "redactions": 15,
+  "repro": {
+    "steps": [
+      "Install the app version from the ticket (4.12.0) on a test device/emulator (customer: Samsung Galaxy A54).",
+      "In the test environment, add ≥ 33 s latency to \"processing\" (e.g. Toxiproxy / WireMock fixed delay).",
+      "Главная → Переводы → На карту",
+      "Ввести номер карты получателя и сумму 1 500 000 сум",
+      "Нажать «Перевести»",
+      "Дождаться ошибки и нажать «Повторить»",
+      "When the app shows the error, immediately tap \"Retry\" / submit the same operation again.",
+      "Expected (bug reproduced): Latency spike in external dependency (processing) → App reported failure, but the server completed the operation → The same money operation was executed twice"
+    ],
+    "script": "#!/usr/bin/env bash\n# ticket-to-evidence: reproduction capture for SUP-48213\n# Records screen + logcat while you (or an agent) perform the steps in repro.md.\n# Usage: PKG=com.demobank.mobile ./repro.sh\nset -euo pipefail\nPKG=\"${PKG:-com.demobank.mobile}\"\nOUT=\"repro-$(date +%Y%m%d-%H%M%S)\"\nmkdir -p \"$OUT\"\n\ncommand -v adb >/dev/null || { echo \"adb not found (install Android platform-tools)\"; exit 1; }\nadb get-state >/dev/null || { echo \"no device/emulator connected\"; exit 1; }\n\n# --- 1. Fault injection for this root cause (run in your test environment) ---\n# toxiproxy-cli toxic add -t latency -a latency=33014 processing\n\n# --- 2. Device facts ---\n{\n  echo \"model:   $(adb shell getprop ro.product.model | tr -d '\\r')\"\n  echo \"android: $(adb shell getprop ro.build.version.release | tr -d '\\r')\"\n  echo \"app:     $(adb shell dumpsys package \"$PKG\" | grep -m1 versionName | tr -d ' \\r')\"\n  echo \"tz:      $(adb shell getprop persist.sys.timezone | tr -d '\\r')\"\n  echo \"time:    $(adb shell date '+%Y-%m-%dT%H:%M:%S%z' | tr -d '\\r')\"\n} | tee \"$OUT/device.txt\"\n\n# --- 3. Record ---\nadb logcat -c\nadb logcat -v threadtime > \"$OUT/logcat.txt\" &\nLOGCAT_PID=$!\nadb shell screenrecord --time-limit 180 /sdcard/t2e-repro.mp4 &\nREC_PID=$!\n\necho\necho \"Recording. Perform the steps from repro.md now. Expected:\"\ncat <<'EOF'\n#   - Latency spike in external dependency (processing)\n#   - App reported failure, but the server completed the operation\n#   - The same money operation was executed twice\nEOF\nread -r -p \"Press Enter when done… \" _\n\nkill \"$REC_PID\" 2>/dev/null || true\nsleep 2\nkill \"$LOGCAT_PID\" 2>/dev/null || true\nadb exec-out screencap -p > \"$OUT/final-screen.png\"\nadb pull /sdcard/t2e-repro.mp4 \"$OUT/repro.mp4\" >/dev/null && adb shell rm /sdcard/t2e-repro.mp4\n\necho \"Saved to $OUT/. Re-run the investigation with the fresh capture:\"\necho \"  t2e investigate --ticket <ticket.md> --log logcat=$OUT/logcat.txt --log backend=<backend.jsonl>\"\n"
+  }
+}

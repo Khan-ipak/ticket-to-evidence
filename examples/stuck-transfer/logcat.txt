@@ -1,0 +1,28 @@
+11-28 14:01:42.118  8121  8121 I ActivityManager: Start proc 8121:com.demobank.mobile/u0a245 for activity {com.demobank.mobile/.MainActivity}
+11-28 14:01:44.903  8121  8121 D MainActivity: onResume
+11-28 14:01:45.311  8121  8160 I okhttp.OkHttpClient: --> GET https://api.demobank.example/api/v1/accounts/balance
+11-28 14:01:45.612  8121  8160 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v1/accounts/balance (301ms)
+11-28 14:01:48.530  8121  8121 D TransferScreen: open p2p transfer screen
+11-28 14:01:59.204  8121  8121 I TransferViewModel: confirm screen shown amount=1500000 currency=UZS recipient=card:9860****4417
+11-28 14:02:03.402  8121  8155 I TransferViewModel: submit transfer requestId=req-7f3a2c amount=1500000 idempotencyKey=null
+11-28 14:02:03.405  8121  8160 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v2/transfers/p2p
+11-28 14:02:03.405  8121  8160 I okhttp.OkHttpClient: X-Request-Id: req-7f3a2c
+11-28 14:02:03.406  8121  8160 I okhttp.OkHttpClient: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5OTg5MDEyMzQ1NjciLCJleHAiOjE3OTk5OTk5OTl9.c2lnbmF0dXJlc2lnbmF0dXJl
+11-28 14:02:03.406  8121  8160 I okhttp.OkHttpClient: {"fromCard":"8600123456789012","toCard":"9860****4417","amount":1500000,"phone":"+998901234567"}
+11-28 14:02:03.407  8121  8160 I okhttp.OkHttpClient: --> END POST (118-byte body)
+11-28 14:02:10.002  8121  8121 D ProgressView: still loading (6.6s)
+11-28 14:02:20.004  8121  8121 D ProgressView: still loading (16.6s)
+11-28 14:02:30.004  8121  8121 D ProgressView: still loading (26.6s)
+11-28 14:02:33.419  8121  8160 I okhttp.OkHttpClient: <-- HTTP FAILED: java.net.SocketTimeoutException: timeout
+11-28 14:02:33.421  8121  8155 E TransferViewModel: transfer failed requestId=req-7f3a2c error=SocketTimeoutException, showing generic error
+11-28 14:02:33.512  8121  8121 I ErrorDialog: show title="Что-то пошло не так" action=retry
+11-28 14:02:41.877  8121  8121 I ErrorDialog: retry tapped
+11-28 14:02:41.880  8121  8155 I TransferViewModel: submit transfer requestId=req-91bc0e amount=1500000 idempotencyKey=null
+11-28 14:02:41.882  8121  8162 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v2/transfers/p2p
+11-28 14:02:41.882  8121  8162 I okhttp.OkHttpClient: X-Request-Id: req-91bc0e
+11-28 14:02:41.883  8121  8162 I okhttp.OkHttpClient: --> END POST (118-byte body)
+11-28 14:02:43.731  8121  8162 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/p2p (1849ms)
+11-28 14:02:43.740  8121  8155 I TransferViewModel: transfer success requestId=req-91bc0e transferId=TR-20261128-001877
+11-28 14:02:43.802  8121  8121 I SuccessScreen: show amount=1500000
+11-28 14:03:20.004  8121  8121 I PushReceiver: push received type=DEBIT amount=1500000
+11-28 14:03:20.010  8121  8121 I PushReceiver: push received type=DEBIT amount=1500000
