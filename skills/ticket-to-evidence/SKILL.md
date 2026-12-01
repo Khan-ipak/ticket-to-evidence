@@ -40,7 +40,7 @@ Open `evidence/<ID>/report.md`.
 ## 4. Deliver
 
 - `report.html`: share with the team.
-- `jira-issue.json`: POST to `/rest/api/2/issue`. **Only create the issue after the user confirms.**
+- Jira: run `t2e jira --pack evidence/<ID> --url <jira> --dry-run` (or MCP `create_jira_issue` with `confirm: false`), show the preview to the user, and create it (`--yes` / `confirm: true`) **only after they explicitly approve**. Credentials come from `JIRA_EMAIL`+`JIRA_API_TOKEN` or `JIRA_TOKEN`; never ask the user to paste a token into chat.
 - `repro.sh` / `repro.md`: hand to QA to reproduce on a test environment.
 - For the customer-facing reply, use only what's in the chain (e.g. "the second debit will be reversed"). No internal ids, no raw logs.
 

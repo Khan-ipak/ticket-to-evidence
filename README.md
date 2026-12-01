@@ -129,6 +129,20 @@ t2e capture --package com.bank.app     # logcat + буфер падений + м
 Детекторы связаны в граф причин (`slow_dependency → client_timeout_server_success → duplicate_operation`).
 `t2e` выбирает цепочку, которая лучше всего подтверждена логами и объясняет больше всего заявленных симптомов.
 
+## Отправка в Jira
+
+```bash
+export JIRA_EMAIL=you@company.com JIRA_API_TOKEN=…   # Jira Cloud
+# или: export JIRA_TOKEN=…                           # Jira Server / Data Center (Personal Access Token)
+
+t2e jira --pack evidence/SUP-48213 --url https://company.atlassian.net --project MOB
+```
+
+Сначала `t2e` показывает, что именно будет создано (проект, заголовок, приоритет, метки, вложения), и спрашивает подтверждение. Без ответа «y» ничего не отправляется.
+`--dry-run` только показывает задачу, `--yes` создаёт её без вопроса (для скриптов, после того как вы проверили превью).
+К задаче прикладываются `report.html` и `evidence.json`, в которых персональные данные уже скрыты. Токены принимаются **только из переменных окружения**: в истории терминала они не остаются.
+Если в проекте нельзя задать приоритет, задача создаётся без него, с предупреждением.
+
 ## Работа с AI-агентами
 
 `t2e` сделан для агентов: под капотом детерминированные доказательства, а объясняет их агент.
@@ -139,7 +153,7 @@ t2e capture --package com.bank.app     # logcat + буфер падений + м
 claude mcp add t2e -- npx -y ticket-to-evidence mcp
 ```
 
-Инструменты: `investigate_ticket`, `redact_text`.
+Инструменты: `investigate_ticket`, `create_jira_issue` (сначала превью, создание только с `confirm: true` после согласия человека), `redact_text`.
 
 **Skill для агента:** скопируйте [`skills/ticket-to-evidence`](skills/ticket-to-evidence/SKILL.md) в `.claude/skills/` (или в папку skills вашего агента).
 Skill учит агента запрашивать нужные логи и часовой пояс, ссылаться на id доказательств, отмечать необъяснённые симптомы и создавать задачу в Jira только после подтверждения человеком.

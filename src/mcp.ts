@@ -11,6 +11,7 @@ import { renderMarkdown } from './report/markdown.js';
 import { writeEvidencePack } from './write.js';
 import { redact } from './redact.js';
 import { parseDuration } from './time.js';
+import { createJiraIssue, formatPreview } from './jira.js';
 import type { Lane, Lang } from './types.js';
 
 interface RpcRequest {
@@ -57,13 +58,38 @@ const TOOLS = [
     },
   },
   {
+    name: 'create_jira_issue',
+    description:
+      'Create a Jira issue from an evidence pack written by investigate_ticket (out_dir). ' +
+      'ALWAYS call it first with confirm=false to get a preview, show the preview to the user, and only call again with confirm=true after the user explicitly approves. ' +
+      'Credentials are read from the server environment (JIRA_EMAIL+JIRA_API_TOKEN for Cloud, JIRA_TOKEN for Server/DC).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pack_dir: { type: 'string', description: 'Evidence pack directory containing jira-issue.json.' },
+        url: { type: 'string', description: 'Jira base URL, e.g. https://company.atlassian.net' },
+        project: { type: 'string', description: 'Project key override.' },
+        confirm: { type: 'boolean', description: 'false → preview only. true → create (only after the user approved the preview).' },
+      },
+      required: ['pack_dir', 'url', 'confirm'],
+    },
+  },
+  {
     name: 'redact_text',
     description: 'Mask card numbers (Luhn-checked), phones, emails, JWTs, bearer tokens and secrets (password/otp/cvv/api keys) in text before sharing it.',
     inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
   },
 ];
 
-function callTool(name: string, args: Record<string, unknown>): { content: Array<{ type: 'text'; text: string }>; isError?: boolean } {
+async function callTool(name: string, args: Record<string, unknown>): Promise<{ content: Array<{ type: 'text'; text: string }>; isError?: boolean }> {
+  if (name === 'create_jira_issue') {
+    const opts = { packDir: String(args.pack_dir ?? ''), url: String(args.url ?? ''), projectKey: typeof args.project === 'string' ? args.project : undefined };
+    const res = await createJiraIssue({ ...opts, confirm: args.confirm === true });
+    if (!res.created) {
+      return { content: [{ type: 'text', text: `PREVIEW ONLY — nothing was sent.\n\n${formatPreview(res.preview)}\n\nShow this to the user. Call again with confirm=true only after they explicitly approve.` }] };
+    }
+    return { content: [{ type: 'text', text: `Created ${res.key}: ${res.browseUrl}${res.attached?.length ? `\nAttached: ${res.attached.join(', ')}` : ''}${res.warnings.length ? `\nWarnings: ${res.warnings.join('; ')}` : ''}` }] };
+  }
   if (name === 'redact_text') {
     const r = redact(String(args.text ?? ''));
     return { content: [{ type: 'text', text: r.text }] };
@@ -91,7 +117,7 @@ function callTool(name: string, args: Record<string, unknown>): { content: Array
   throw new Error(`Unknown tool: ${name}`);
 }
 
-export function handleRpc(req: RpcRequest): object | null {
+export async function handleRpc(req: RpcRequest): Promise<object | null> {
   const reply = (result: unknown) => ({ jsonrpc: '2.0', id: req.id ?? null, result });
   const fail = (code: number, message: string) => ({ jsonrpc: '2.0', id: req.id ?? null, error: { code, message } });
   const isNotification = req.id === undefined || req.id === null;
@@ -113,7 +139,7 @@ export function handleRpc(req: RpcRequest): object | null {
       const name = String(req.params?.name ?? '');
       const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
       try {
-        return reply(callTool(name, args));
+        return reply(await callTool(name, args));
       } catch (e) {
         return reply({ content: [{ type: 'text', text: `Error: ${e instanceof Error ? e.message : String(e)}` }], isError: true });
       }
@@ -136,8 +162,9 @@ export function startMcpServer(): Promise<void> {
         process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n');
         return;
       }
-      const res = handleRpc(req);
-      if (res) process.stdout.write(JSON.stringify(res) + '\n');
+      void handleRpc(req).then((res) => {
+        if (res) process.stdout.write(JSON.stringify(res) + '\n');
+      });
     });
     rl.on('close', () => resolve());
   });

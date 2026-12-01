@@ -10,6 +10,8 @@ import { parseDuration } from './time.js';
 import { chainFindings, symptomName } from './report/common.js';
 import { renderMarkdown } from './report/markdown.js';
 import { startMcpServer } from './mcp.js';
+import { createJiraIssue, formatPreview, previewJira } from './jira.js';
+import { createInterface } from 'node:readline/promises';
 import type { Investigation, Lane, Lang } from './types.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -33,6 +35,7 @@ ${bold('Usage')}
   t2e demo [--lang en|ru]           Run the bundled "double charge" case
   t2e capture --package <pkg>       Dump logcat + device facts via adb
   t2e redact <file>                 Print a file with PII/secrets masked
+  t2e jira --pack <dir> --url <jira> Create the Jira issue from an evidence pack (asks first)
   t2e mcp                           Start the MCP server (stdio) for AI agents
 
 ${bold('Investigate options')}
@@ -52,6 +55,17 @@ ${bold('Investigate options')}
   --package <pkg>         Android package for repro.sh
   --print                 Also print the markdown report to stdout
   --no-redact             Keep raw PII (never share such output)
+
+${bold('Jira options')}
+  --pack <dir>            Evidence pack dir (with jira-issue.json)
+  --url <https://…>       Jira base URL (Cloud or Server/DC)
+  --project KEY           Override project key
+  --type Bug              Issue type (default: from the pack, usually Bug)
+  --yes                   Create without the interactive question
+  --dry-run               Only show what would be created
+  --no-attach             Don't attach report.html / evidence.json
+  Credentials come from the environment only:
+    Jira Cloud:  JIRA_EMAIL + JIRA_API_TOKEN      Server/DC: JIRA_TOKEN
 `;
 
 interface Args {
@@ -207,6 +221,34 @@ function cmdCapture(a: Args): void {
   console.log(dim(`  next: t2e investigate --ticket <ticket.md> --log logcat=${out}/logcat.txt --log backend=<backend.jsonl>${off ? ` --tz ${off[1]}:${off[2]}` : ''}`));
 }
 
+async function cmdJira(a: Args): Promise<void> {
+  const packDir = str(a, 'pack');
+  const url = str(a, 'url') ?? process.env.JIRA_URL;
+  if (!packDir) throw new Error('--pack <evidence dir> is required');
+  if (!url) throw new Error('--url <jira base url> is required (or set JIRA_URL)');
+  for (const k of ['token', 'password', 'api-token']) if (a[k] !== undefined) throw new Error(`Do not pass --${k} on the command line. Use JIRA_API_TOKEN / JIRA_TOKEN environment variables.`);
+  const base = { packDir, url, projectKey: str(a, 'project'), issueType: str(a, 'type'), attach: a.attach !== false };
+  const preview = previewJira(base);
+  console.log('');
+  console.log(bold('About to create this Jira issue:'));
+  console.log(formatPreview(preview));
+  console.log('');
+  if (a['dry-run']) return void console.log(dim('Dry run: nothing was sent.'));
+  let confirm = a.yes === true;
+  if (!confirm) {
+    if (!process.stdin.isTTY) throw new Error('Not created: no terminal to confirm in. Re-run with --yes after reviewing the preview above.');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await rl.question('Create it? [y/N] ');
+    rl.close();
+    confirm = /^(y|yes|д|да)$/i.test(answer.trim());
+  }
+  if (!confirm) return void console.log(dim('Cancelled: nothing was sent.'));
+  const res = await createJiraIssue({ ...base, confirm: true });
+  console.log(`${green('✓')} created ${bold(res.key!)}  ${res.browseUrl}`);
+  if (res.attached?.length) console.log(dim(`  attached: ${res.attached.join(', ')}`));
+  for (const w of res.warnings) console.log(yellow(`  ⚠ ${w}`));
+}
+
 function cmdRedact(a: Args): void {
   const file = a._[1];
   const text = !file || file === '-' ? readFileSync(0, 'utf8') : readFileSync(file, 'utf8');
@@ -232,6 +274,8 @@ async function main(): Promise<void> {
       return cmdRedact(a);
     case 'mcp':
       return startMcpServer();
+    case 'jira':
+      return cmdJira(a);
     default:
       throw new Error(`Unknown command "${cmd}". Run t2e --help`);
   }

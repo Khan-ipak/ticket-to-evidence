@@ -128,6 +128,20 @@ t2e capture --package com.bank.app     # logcat + crash buffer + model/OS/app ve
 Detectors link into a causal graph (`slow_dependency → client_timeout_server_success → duplicate_operation`).
 `t2e` picks the chain that is best supported and explains the most reported symptoms.
 
+## Send to Jira
+
+```bash
+export JIRA_EMAIL=you@company.com JIRA_API_TOKEN=…   # Jira Cloud
+# or: export JIRA_TOKEN=…                            # Jira Server / Data Center (Personal Access Token)
+
+t2e jira --pack evidence/SUP-48213 --url https://company.atlassian.net --project MOB
+```
+
+`t2e` first shows exactly what will be created (project, summary, priority, labels, attachments) and asks for confirmation. Nothing is sent without a "y".
+`--dry-run` only shows the issue; `--yes` creates it without asking (for scripts, after you've reviewed the preview).
+`report.html` and `evidence.json` are attached, both already redacted. Tokens are read **only from environment variables**, so they never end up in shell history.
+If the project doesn't allow setting priority, the issue is created without it and you get a warning.
+
 ## Use it from an AI agent
 
 `t2e` is built for agents: deterministic evidence underneath, with the agent doing the talking.
@@ -138,7 +152,7 @@ Detectors link into a causal graph (`slow_dependency → client_timeout_server_s
 claude mcp add t2e -- npx -y ticket-to-evidence mcp
 ```
 
-Tools: `investigate_ticket`, `redact_text`.
+Tools: `investigate_ticket`, `create_jira_issue` (preview first; creates only with `confirm: true` after a human approves), `redact_text`.
 
 **Agent skill:** copy [`skills/ticket-to-evidence`](skills/ticket-to-evidence/SKILL.md) into `.claude/skills/` (or your agent's skills folder).
 It teaches the agent to ask for the right logs and timezone, quote evidence ids, flag unexplained symptoms, and only file the Jira issue after a human confirms.
