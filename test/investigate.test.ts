@@ -153,22 +153,22 @@ test('no evidence → honest "not found" instead of a made-up cause', () => {
   assert.deepEqual(inv.unexplained, ['slow']);
 });
 
-test('MCP: initialize, tools/list, tools/call', () => {
-  const init = handleRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as any;
+test('MCP: initialize, tools/list, tools/call', async () => {
+  const init = (await handleRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })) as any;
   assert.equal(init.result.serverInfo.name, 'ticket-to-evidence');
-  assert.equal(handleRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
-  const list = handleRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) as any;
-  assert.deepEqual(list.result.tools.map((t: any) => t.name), ['investigate_ticket', 'redact_text']);
-  const call = handleRpc({
+  assert.equal(await handleRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
+  const list = (await handleRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' })) as any;
+  assert.deepEqual(list.result.tools.map((t: any) => t.name), ['investigate_ticket', 'create_jira_issue', 'redact_text']);
+  const call = (await handleRpc({
     jsonrpc: '2.0',
     id: 3,
     method: 'tools/call',
     params: { name: 'investigate_ticket', arguments: { ticket_path: join(EX, 'ticket.md'), tz: '+05:00', logs: demoLogs() } },
-  }) as any;
+  })) as any;
   assert.match(call.result.content[0].text, /executed twice/);
-  const bad = handleRpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'nope', arguments: {} } }) as any;
+  const bad = (await handleRpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'nope', arguments: {} } })) as any;
   assert.equal(bad.result.isError, true);
-  const unknown = handleRpc({ jsonrpc: '2.0', id: 5, method: 'nope' }) as any;
+  const unknown = (await handleRpc({ jsonrpc: '2.0', id: 5, method: 'nope' })) as any;
   assert.equal(unknown.error.code, -32601);
 });
 
