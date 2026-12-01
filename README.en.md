@@ -89,6 +89,20 @@ npx ticket-to-evidence investigate \
 - **Formats are auto-detected:** Android logcat (`threadtime`), iOS unified log (`log show` in any style, Xcode console, `--style ndjson`), iOS crash reports (`.ips` and text), JSON lines (any of `ts`/`timestamp`/`@timestamp`, nested fields welcome), and plain text with ISO timestamps.
 - **Field aliases are normalized:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs`, and so on. OkHttp request/response lines are understood out of the box.
 
+### Logs from Elastic / Kibana / Loki
+
+No need to copy backend logs into files by hand: `t2e` reads platform exports as they are.
+
+| Source | How to export |
+|---|---|
+| Elasticsearch / OpenSearch | A `_search` response: `curl -s 'es:9200/logs-*/_search?size=5000' -H 'Content-Type: application/json' -d @query.json > backend.json`, or Kibana → Inspect → Response |
+| Kibana Discover | Share → CSV. CSV times are in the browser's timezone, so pass it as `--tz` |
+| Grafana Loki | `curl -G loki:3100/loki/api/v1/query_range --data-urlencode 'query={app="transfer-api"}' --data-urlencode 'limit=5000' --data-urlencode 'start=…' --data-urlencode 'end=…' > backend.json`, or `logcli query --output=jsonl '{app="transfer-api"}' > backend.jsonl` |
+| Any SIEM / spreadsheet | CSV with a header that has a `@timestamp` / `timestamp` / `time` column |
+
+ECS fields (`log.level`, `http.response.status_code`, `url.path`, `event.duration` in nanoseconds, `trace.id`) and logfmt lines inside Loki are recognized automatically.
+Evidence ids use the record number in the export: `backend:13` is the 13th hit or CSV row.
+
 ### Grab logs from a device
 
 ```bash

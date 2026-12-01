@@ -90,6 +90,20 @@ npx ticket-to-evidence investigate \
 - **Синонимы полей приводятся к одному виду:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs` и так далее. Строки запросов и ответов OkHttp понимаются из коробки.
 - **Часовой пояс важен:** в logcat нет ни года, ни пояса. Неверный `--tz` сдвигает всю хронологию; если он ошибочен, детектор `clock_skew` это заметит.
 
+### Логи из Elastic / Kibana / Loki
+
+Логи бэкенда не нужно перекладывать в файлы вручную: `t2e` понимает выгрузки платформ как есть.
+
+| Откуда | Как выгрузить |
+|---|---|
+| Elasticsearch / OpenSearch | Ответ `_search`: `curl -s 'es:9200/logs-*/_search?size=5000' -H 'Content-Type: application/json' -d @query.json > backend.json` или Kibana → Inspect → Response |
+| Kibana Discover | Share → CSV. Время в CSV — в часовом поясе браузера, поэтому передайте его в `--tz` |
+| Grafana Loki | `curl -G loki:3100/loki/api/v1/query_range --data-urlencode 'query={app="transfer-api"}' --data-urlencode 'limit=5000' --data-urlencode 'start=…' --data-urlencode 'end=…' > backend.json` или `logcli query --output=jsonl '{app="transfer-api"}' > backend.jsonl` |
+| Любой SIEM / таблица | CSV с заголовком, где есть колонка `@timestamp` / `timestamp` / `time` |
+
+Поля ECS (`log.level`, `http.response.status_code`, `url.path`, `event.duration` в наносекундах, `trace.id`) и строки logfmt внутри Loki распознаются автоматически.
+В ссылках на доказательства номер — это номер записи в выгрузке: `backend:13` — 13-й hit или 13-я строка CSV.
+
 ### Снять логи с устройства
 
 ```bash
