@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import type { Investigation, Lang, LogEvent, SourceSummary } from './types.js';
 import { parseTicket } from './ticket.js';
-import { inferLane, parseLog } from './sources/parse.js';
+import { detectFormat, inferLane, parseLog } from './sources/parse.js';
 import { runDetectors } from './detectors/rules.js';
 import { buildRootCause, unexplainedSymptoms } from './chain.js';
 import { buildRepro } from './repro.js';
@@ -52,7 +52,9 @@ export function investigate(opts: InvestigateOptions): Investigation {
   const sources: SourceSummary[] = [];
   for (const log of opts.logs) {
     const content = log.content ?? readFileSync(log.path!, 'utf8');
-    const lane = log.lane ?? inferLane(log.name);
+    // Device formats are always the client, whatever the file is called.
+    const fmt = detectFormat(content);
+    const lane = log.lane ?? (fmt === 'logcat' || fmt === 'ios' || fmt === 'ios-crash' ? 'client' : inferLane(log.name));
     const parsed = parseLog(content, { name: log.name, lane, tzOffsetMin: tz, year });
     all.push(...parsed.events);
     sources.push({ name: log.name, path: log.path ? basename(log.path) : '(inline)', lane, format: parsed.format, lines: parsed.lines, events: parsed.events.length, inWindow: 0 });

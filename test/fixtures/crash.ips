@@ -1,0 +1,72 @@
+{"app_name": "DemoBank", "timestamp": "2026-03-01 10:15:00.00 +0500", "app_version": "4.12.0", "bug_type": "309", "os_version": "iPhone OS 18.1 (22B83)", "name": "DemoBank"}
+{
+  "procName": "DemoBank",
+  "pid": 912,
+  "captureTime": "2026-03-01 10:15:00.4050 +0500",
+  "modelCode": "iPhone15,2",
+  "osVersion": {
+    "train": "iPhone OS 18.1"
+  },
+  "bundleInfo": {
+    "CFBundleShortVersionString": "4.12.0"
+  },
+  "exception": {
+    "type": "EXC_CRASH",
+    "signal": "SIGABRT"
+  },
+  "asi": {
+    "CoreFoundation": [
+      "*** Terminating app due to uncaught exception 'NSRangeException', reason: '*** -[__NSArrayM objectAtIndexedSubscript:]: index 3 beyond bounds [0 .. 2]'"
+    ]
+  },
+  "usedImages": [
+    {
+      "name": "CoreFoundation"
+    },
+    {
+      "name": "libobjc.A.dylib"
+    },
+    {
+      "name": "DemoBank"
+    },
+    {
+      "name": "UIKitCore"
+    }
+  ],
+  "lastExceptionBacktrace": [
+    {
+      "imageIndex": 0,
+      "symbol": "__exceptionPreprocess",
+      "symbolLocation": 164
+    },
+    {
+      "imageIndex": 1,
+      "symbol": "objc_exception_throw",
+      "symbolLocation": 88
+    },
+    {
+      "imageIndex": 2,
+      "symbol": "CardsViewController.tableView(_:cellForRowAt:)",
+      "symbolLocation": 412,
+      "sourceFile": "CardsViewController.swift",
+      "sourceLine": 87
+    },
+    {
+      "imageIndex": 3,
+      "symbol": "-[UITableView _createPreparedCellForGlobalRow:]",
+      "symbolLocation": 620
+    }
+  ],
+  "threads": [
+    {
+      "triggered": true,
+      "frames": [
+        {
+          "imageIndex": 0,
+          "symbol": "__exceptionPreprocess",
+          "symbolLocation": 164
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+Incident Identifier: 2B1C0F7E-1111-4E22-9A33-0F0E0D0C0B0A
+Hardware Model:      iPhone14,5
+Process:             DemoBank [1204]
+Version:             4.11.2 (4112)
+Date/Time:           2026-03-02 18:40:11.2210 +0500
+OS Version:          iPhone OS 17.6 (21G80)
+
+Exception Type:  EXC_BAD_ACCESS (SIGSEGV)
+Exception Codes: KERN_INVALID_ADDRESS at 0x0000000000000010
+Termination Reason: SIGNAL 11 Segmentation fault: 11
+Crashed Thread:  0
+
+Thread 0 Crashed:
+0   libobjc.A.dylib               	0x00000001a1b2c3d4 objc_msgSend + 16
+1   DemoBank                      	0x0000000102a3b4c5 PaymentConfirmViewModel.confirm() + 228
+2   UIKitCore                     	0x00000001a9b8c7d6 -[UIApplication sendAction:to:from:forEvent:] + 96
+
+Thread 1:
+0   libsystem_kernel.dylib        	0x00000001e1e2e3e4 mach_msg2_trap + 8

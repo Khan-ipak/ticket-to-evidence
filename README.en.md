@@ -85,8 +85,8 @@ npx ticket-to-evidence investigate \
   --tz +05:00 --lang ru --jira-project MOB
 ```
 
-- **Lanes are inferred from names:** `logcat`/`ios`/`app` → client; `gateway`/`processing`/`psp`/`core` → upstream; anything else → server. Force one with `--log upstream:bank=bank.log`.
-- **Formats are auto-detected:** Android logcat (`threadtime`), JSON lines (any of `ts`/`timestamp`/`@timestamp`, nested fields welcome), and plain text with ISO timestamps.
+- **Lanes are inferred from names:** `logcat`/`ios`/`app`/`crash` → client (device log formats are recognized by content too); `gateway`/`processing`/`psp`/`core` → upstream; anything else → server. Force one with `--log upstream:bank=bank.log`.
+- **Formats are auto-detected:** Android logcat (`threadtime`), iOS unified log (`log show` in any style, Xcode console, `--style ndjson`), iOS crash reports (`.ips` and text), JSON lines (any of `ts`/`timestamp`/`@timestamp`, nested fields welcome), and plain text with ISO timestamps.
 - **Field aliases are normalized:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs`, and so on. OkHttp request/response lines are understood out of the box.
 
 ### Grab logs from a device

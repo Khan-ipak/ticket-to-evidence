@@ -85,8 +85,8 @@ npx ticket-to-evidence investigate \
   --tz +05:00 --lang ru --jira-project MOB
 ```
 
-- **Слой определяется по имени лога:** `logcat`/`ios`/`app` — клиент; `gateway`/`processing`/`psp`/`core` — внешние системы; всё остальное — бэкенд. Задать слой явно: `--log upstream:bank=bank.log`.
-- **Формат определяется автоматически:** Android logcat (`threadtime`), JSON lines (подходит любое из полей `ts`/`timestamp`/`@timestamp`, вложенные поля тоже) и обычный текст с ISO-временем.
+- **Слой определяется по имени лога:** `logcat`/`ios`/`app`/`crash` — клиент (логи устройства распознаются как клиентские и по содержимому); `gateway`/`processing`/`psp`/`core` — внешние системы; всё остальное — бэкенд. Задать слой явно: `--log upstream:bank=bank.log`.
+- **Формат определяется автоматически:** Android logcat (`threadtime`), iOS unified log (`log show` в любом стиле, консоль Xcode, `--style ndjson`), отчёты о падениях iOS (`.ips` и текстовые), JSON lines (подходит любое из полей `ts`/`timestamp`/`@timestamp`, вложенные поля тоже) и обычный текст с ISO-временем.
 - **Синонимы полей приводятся к одному виду:** `request_id`/`X-Request-Id`/`correlationId` → `requestId`, `transfer_id`/`paymentId`/`txId` → `operationId`, `duration_ms`/`took`/`latency` → `latencyMs` и так далее. Строки запросов и ответов OkHttp понимаются из коробки.
 - **Часовой пояс важен:** в logcat нет ни года, ни пояса. Неверный `--tz` сдвигает всю хронологию; если он ошибочен, детектор `clock_skew` это заметит.
 

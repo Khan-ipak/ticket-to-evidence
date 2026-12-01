@@ -13,6 +13,7 @@ import {
   latency,
   sec,
 } from './util.js';
+import { IOS_SYSTEM_IMAGES } from '../sources/ios.js';
 
 const ev = (e: LogEvent, note: string): EvidenceRef => ({ eventId: e.id, note });
 const serverSide = (e: LogEvent) => e.lane !== 'client';
@@ -253,20 +254,45 @@ export const appCrash: Detector = (ctx) => {
   for (let i = 0; i < evs.length; i++) {
     const e = evs[i]!;
     const android = e.lane === 'client' && /FATAL EXCEPTION/.test(e.message);
-    const ios = e.lane === 'client' && /Terminating app due to uncaught exception|EXC_BAD_ACCESS|SIGABRT|SIGSEGV/.test(e.message);
+    const ios = e.lane === 'client' && /Terminating app|EXC_[A-Z_]+|SIGABRT|SIGSEGV/.test(e.message) && (e.level === 'fatal' || e.tag === 'crash');
     if (!android && !ios) continue;
-    const tail = evs.slice(i + 1, i + 40).filter((x) => x.source === e.source && x.ts - e.ts < 2_000 && (x.tag === e.tag || !e.tag));
-    const exLine = tail.find((x) => /(Exception|Error)\b/.test(x.message) && !/^\s*at /.test(x.message)) ?? e;
-    const frame = tail.find((x) => /^\s*at\s/.test(x.message) && !/^\s*at\s+(android|java|javax|kotlin|kotlinx|com\.android|dalvik|androidx)\./.test(x.message));
-    const exName = exLine.fields.error ?? /([\w.]+(?:Exception|Error))/.exec(exLine.message)?.[1] ?? 'Crash';
-    const evidence = [ev(e, L(lang, 'Process crashes', 'Процесс падает')), ev(exLine, L(lang, `Exception: ${exName}`, `Исключение: ${exName}`))];
+    const tail = evs.slice(i + 1, i + 60).filter((x) => x.source === e.source && x.ts - e.ts < 2_000 && (x.tag === e.tag || !e.tag));
+    const all = [e, ...tail];
+    const proc = e.fields.process;
+
+    let exName: string | undefined;
+    let exLine: LogEvent = e;
+    for (const x of all) {
+      const n =
+        /uncaught exception '([\w.]+)'/.exec(x.message)?.[1] ??
+        /\b(EXC_[A-Z_]+(?: \(SIG[A-Z]+\))?)/.exec(x.message)?.[1] ??
+        (android && !/^\s*at /.test(x.message) && x !== e ? (x.fields.error ?? /([\w.]+(?:Exception|Error))\b/.exec(x.message)?.[1]) : undefined);
+      if (n) {
+        exName = n.split('.').pop();
+        exLine = x;
+        // Prefer the Objective-C/Swift exception name over the Mach exception type.
+        if (/uncaught exception/.test(x.message) || android) break;
+      }
+    }
+    exName ??= 'Crash';
+
+    const androidFrame = tail.find((x) => /^\s*at\s/.test(x.message) && !/^\s*at\s+(android|java|javax|kotlin|kotlinx|com\.android|dalvik|androidx)\./.test(x.message));
+    const iosFrames = tail
+      .map((x) => ({ x, m: /^\s*\d+\s+(\S+)\s+(?:\t)?0x[0-9a-f]+\s+(.+?)\s*$/.exec(x.message) }))
+      .filter((f): f is { x: LogEvent; m: RegExpExecArray } => !!f.m && !IOS_SYSTEM_IMAGES.test(f.m[1]!));
+    const iosFrame = iosFrames.find((f) => proc && f.m[1] === proc) ?? iosFrames[0];
+    const frame = androidFrame ?? iosFrame?.x;
+    const frameText = androidFrame ? androidFrame.message.trim().replace(/^at\s+/, '') : iosFrame ? iosFrame.m[2]!.replace(/\s+\+\s+\d+(?=\s*(\(|$))/, '') : undefined;
+
+    const evidence = [ev(e, L(lang, 'Process crashes', 'Процесс падает'))];
+    if (exLine !== e) evidence.push(ev(exLine, L(lang, `Exception: ${exName}`, `Исключение: ${exName}`)));
     if (frame) evidence.push(ev(frame, L(lang, 'First frame in app code', 'Первый кадр в коде приложения')));
     out.push({
       rule: 'app_crash',
       title: L(lang, `App crash: ${exName}`, `Падение приложения: ${exName}`),
       severity: 'high',
       confidence: 0.95,
-      summary: L(lang, `The app crashed with ${exName}${frame ? ` at ${frame.message.trim().replace(/^at\s+/, '')}` : ''}.`, `Приложение упало с ${exName}${frame ? ` в ${frame.message.trim().replace(/^at\s+/, '')}` : ''}.`),
+      summary: L(lang, `The app crashed with ${exName}${frameText ? ` at ${frameText}` : ''}.`, `Приложение упало с ${exName}${frameText ? ` в ${frameText}` : ''}.`),
       evidence,
       explains: ['crash'],
       recommendations: [
@@ -275,6 +301,7 @@ export const appCrash: Detector = (ctx) => {
       ],
       facts: { exception: exName },
     });
+    i += tail.length; // one finding per crash
   }
   return out.slice(0, 3);
 };
