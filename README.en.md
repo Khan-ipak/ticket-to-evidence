@@ -14,7 +14,7 @@ Zero runtime dependencies · TypeScript · CLI + MCP server + agent skill · Eng
 
 </div>
 
-![Evidence pack](docs/report-top.png)
+![Demo: customer complaint → root-cause chain → report](docs/demo-en.gif)
 
 ---
 
@@ -65,6 +65,8 @@ the customer reported**. If a symptom *isn't* backed by evidence, the report say
 ![Finding](docs/finding.png)
 
 ## The evidence pack
+
+![Report](docs/report-top.png)
 
 | File | For |
 |---|---|

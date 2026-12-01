@@ -14,7 +14,7 @@
 
 </div>
 
-![Пакет доказательств](docs/ru/report-top.png)
+![Демо: жалоба клиента → цепочка причин → отчёт](docs/demo-ru.gif)
 
 ---
 
@@ -65,6 +65,8 @@ npx ticket-to-evidence demo --lang ru
 ![Находка](docs/ru/finding.png)
 
 ## Пакет доказательств
+
+![Отчёт](docs/ru/report-top.png)
 
 | Файл | Для чего |
 |---|---|
