@@ -10,6 +10,11 @@ npm run demo      # runs the bundled case into ./evidence/demo-en
 
 No runtime dependencies, please. The tool must stay `npx`-fast and auditable for teams that handle payment data.
 
+## Demo GIF
+
+`npm run demo:gif` re-renders `docs/demo-ru.gif` and `docs/demo-en.gif` from the real CLI output and report.
+Needs Chromium for Playwright (`npx playwright install chromium`) and `ffmpeg`. Re-run it when the report or CLI output changes.
+
 ## Adding a detector
 
 A detector is `(ctx: DetectContext) => Finding[]` in `src/detectors/rules.ts`.
