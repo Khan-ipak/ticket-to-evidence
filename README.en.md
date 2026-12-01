@@ -4,6 +4,8 @@
 
 # ticket-to-evidence
 
+[![CI](https://github.com/Khan-ipak/ticket-to-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/Khan-ipak/ticket-to-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Turn a customer complaint into a bug report nobody can argue with.**
 
 `t2e` reads a support ticket and your logs (mobile, backend, upstream), lines them up on one timeline,

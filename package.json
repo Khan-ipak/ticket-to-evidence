@@ -2,6 +2,14 @@
   "name": "ticket-to-evidence",
   "version": "0.1.0",
   "description": "Turn a customer complaint into an evidence-backed bug report: correlates mobile + backend + upstream logs, finds the root-cause chain, redacts PII, and writes a Jira-ready defect with repro steps.",
+  "homepage": "https://github.com/Khan-ipak/ticket-to-evidence#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Khan-ipak/ticket-to-evidence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Khan-ipak/ticket-to-evidence/issues"
+  },
   "type": "module",
   "bin": {
     "t2e": "dist/src/cli.js"
@@ -13,6 +21,7 @@
     "skills",
     "examples",
     "README.md",
+    "README.en.md",
     "LICENSE"
   ],
   "scripts": {
@@ -20,7 +29,8 @@
     "test": "tsc -p . && node --test dist/test/*.test.js",
     "demo": "tsc -p . && node dist/src/cli.js demo",
     "prepublishOnly": "npm test",
-    "demo:gif": "npm run build && node scripts/make-demo-gif.mjs ru && node scripts/make-demo-gif.mjs en"
+    "demo:gif": "npm run build && node scripts/make-demo-gif.mjs ru && node scripts/make-demo-gif.mjs en",
+    "prepack": "tsc -p ."
   },
   "keywords": [
     "support",
@@ -44,5 +54,9 @@
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0",
     "playwright": "^1.48.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
