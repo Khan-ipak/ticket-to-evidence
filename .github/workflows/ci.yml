@@ -14,3 +14,9 @@ jobs:
       - run: npm install
       - run: npm test
       - run: node dist/src/cli.js demo --out /tmp/demo && test -s /tmp/demo/report.html
+      - name: Packed tarball installs and runs
+        run: |
+          npm pack
+          mkdir /tmp/smoke && cd /tmp/smoke && npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/ticket-to-evidence-*.tgz
+          npx t2e demo --out ev && test -s ev/report.html

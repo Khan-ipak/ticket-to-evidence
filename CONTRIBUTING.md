@@ -10,6 +10,10 @@ npm run demo      # runs the bundled case into ./evidence/demo-en
 
 No runtime dependencies, please. The tool must stay `npx`-fast and auditable for teams that handle payment data.
 
+## Releases
+
+See [RELEASING.md](RELEASING.md): push a `vX.Y.Z` tag and CI publishes to npm.
+
 ## Demo GIF
 
 `npm run demo:gif` re-renders `docs/demo-ru.gif` and `docs/demo-en.gif` from the real CLI output and report.
