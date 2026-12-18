@@ -172,7 +172,8 @@ console.log(inv.rootCause.chain, renderMarkdown(inv));
 ## Privacy by default
 
 Everything that leaves the tool is redacted: card numbers (**Luhn-checked**, so IDs like `TR-20261128-001876` survive),
-phone numbers, emails, JWTs, bearer tokens, and `password`/`otp`/`pin`/`cvv`/`api_key` values.
+phone numbers, emails, JWTs, bearer tokens, `password`/`otp`/`pin`/`cvv`/`api_key` values, plus Uzbek PINFL, passport series/number, 20-digit bank accounts and names after labels like «Клиент:», «ФИО:», «Mijoz:», `customer:`.
+Add any other words (surnames, addresses) with `--mask "Smith,12 Main St"`.
 `t2e redact file.log` masks any file before you paste it anywhere. Everything runs locally; nothing is sent over the network.
 
 ## Honest by design

@@ -34,7 +34,7 @@ ${bold('Usage')}
   t2e investigate --ticket <file|-> --log <name>=<path> [--log ...] [options]
   t2e demo [--lang en|ru]           Run the bundled "double charge" case
   t2e capture --package <pkg>       Dump logcat + device facts via adb
-  t2e redact <file>                 Print a file with PII/secrets masked
+  t2e redact <file> [--mask a,b]    Print a file with PII/secrets masked
   t2e jira --pack <dir> --url <jira> Create the Jira issue from an evidence pack (asks first)
   t2e mcp                           Start the MCP server (stdio) for AI agents
 
@@ -54,6 +54,7 @@ ${bold('Investigate options')}
   --jira-project KEY      Project key for jira-issue.json
   --package <pkg>         Android package for repro.sh
   --print                 Also print the markdown report to stdout
+  --mask "Иванов,Ташкент"  Extra words to mask everywhere (names, addresses)
   --no-redact             Keep raw PII (never share such output)
 
 ${bold('Jira options')}
@@ -163,6 +164,7 @@ function cmdInvestigate(a: Args): void {
     lang,
     appPackage: str(a, 'package'),
     incidentAt,
+    mask: str(a, 'mask')?.split(',').map((x) => x.trim()).filter(Boolean),
     redact: a.redact !== false,
   });
   const out = str(a, 'out') ?? join('evidence', inv.ticket.id);
@@ -252,7 +254,7 @@ async function cmdJira(a: Args): Promise<void> {
 function cmdRedact(a: Args): void {
   const file = a._[1];
   const text = !file || file === '-' ? readFileSync(0, 'utf8') : readFileSync(file, 'utf8');
-  const r = redact(text);
+  const r = redact(text, { terms: str(a, 'mask')?.split(',').map((x) => x.trim()).filter(Boolean) });
   process.stdout.write(r.text);
   console.error(dim(`${r.count} item(s) redacted`));
 }
