@@ -7,6 +7,8 @@ export interface DetectContext {
   /** Events inside the investigation window. */
   windowEvents: LogEvent[];
   lang: Lang;
+  /** Display timezone (minutes east of UTC) for times quoted in summaries. */
+  tzOffsetMin?: number;
 }
 
 export type Detector = (ctx: DetectContext) => Finding[];
@@ -26,8 +28,11 @@ export function httpStatus(e: LogEvent): number | undefined {
 
 export function isSuccess(e: LogEvent): boolean {
   const st = httpStatus(e);
-  if (st !== undefined && st >= 200 && st < 300) return true;
   const state = e.fields.state ?? '';
+  // 202 Accepted / PENDING mean "taken for processing", not "done".
+  if (/^(pending|processing|in_progress|accepted|created|unknown|queued|reversed|refunded|cancelled|canceled|failed|rejected|declined|expired)$/i.test(state)) return false;
+  if (st === 202) return false;
+  if (st !== undefined && st >= 200 && st < 300) return true;
   if (/^(completed|complete|success|succeeded|ok|done|approved|paid|settled|executed)$/i.test(state)) return true;
   return /\b(completed|succeeded|successfully|approved|settled)\b/i.test(e.message) && !/\bnot\b|\bfail/i.test(e.message);
 }

@@ -14,6 +14,7 @@ import {
   sec,
 } from './util.js';
 import { IOS_SYSTEM_IMAGES } from '../sources/ios.js';
+import { businessDecline, clientVersionRejected, operationStuckPending, smsDeliveryDelay } from './business.js';
 
 const ev = (e: LogEvent, note: string): EvidenceRef => ({ eventId: e.id, note });
 const serverSide = (e: LogEvent) => e.lane !== 'client';
@@ -107,7 +108,7 @@ export const duplicateOperation: Detector = (ctx) => {
     events.filter((e) => serverSide(e) && e.fields.requestId),
     (e) => e.fields.requestId,
   );
-  const ops: Array<{ rid: string; start: LogEvent; done?: LogEvent; opId?: string; amount?: string; idemKey?: string; idemMissing: boolean; path?: string; all: LogEvent[] }> = [];
+  const ops: Array<{ rid: string; start: LogEvent; done?: LogEvent; opId?: string; amount?: string; userId?: string; idemKey?: string; idemMissing: boolean; path?: string; all: LogEvent[] }> = [];
   for (const [rid, list] of byReq) {
     const start = list.find((e) => e.fields.path) ?? list[0]!;
     const path = list.find((e) => e.fields.path)?.fields.path;
@@ -123,6 +124,7 @@ export const duplicateOperation: Detector = (ctx) => {
       done,
       opId: list.find((e) => e.fields.operationId)?.fields.operationId,
       amount: [...list, ...clientSide].find((e) => e.fields.amount)?.fields.amount,
+      userId: [...list, ...clientSide].find((e) => e.fields.userId)?.fields.userId,
       idemKey: idemKeyEv?.fields.idempotencyKey,
       idemMissing: [...list, ...clientSide].some(idemMissing),
       path,
@@ -140,6 +142,9 @@ export const duplicateOperation: Detector = (ctx) => {
       if (b.start.ts - a.start.ts > 300_000) break;
       if (used.has(b.rid) || !b.done || b.path !== a.path) continue;
       if (a.amount && b.amount && a.amount !== b.amount) continue;
+      // Different customers are never a duplicate; with no customer id on either side, require a matching amount.
+      if (a.userId && b.userId && a.userId !== b.userId) continue;
+      if (!(a.userId && b.userId) && !(a.amount && b.amount)) continue;
       if (a.opId && b.opId && a.opId === b.opId) continue; // idempotency worked: same operation returned
       used.add(a.rid);
       used.add(b.rid);
@@ -332,8 +337,12 @@ export const anr: Detector = (ctx) => {
 /* -------------------------------------------------------------------------- */
 export const authExpired: Detector = (ctx) => {
   const { lang } = ctx;
+  // A 401 at login / OTP verification means wrong or expired credentials, not an expired session.
+  const credentialCheck = (e: LogEvent) => /\/(login|signin|sign-in|otp|verify|password|pin)\b/i.test(e.fields.path ?? '') || /\b(otp|one[- ]time|sms code|password|pin)\b/i.test(e.message);
   const hits = ctx.windowEvents.filter(
-    (e) => httpStatus(e) === 401 || /token (has )?expired|invalid_token|jwt expired|session (has )?expired|refresh token (invalid|expired)|unauthori[sz]ed/i.test(e.message),
+    (e) =>
+      !credentialCheck(e) &&
+      (httpStatus(e) === 401 || /token (has )?expired|invalid_token|jwt expired|session (has )?expired|refresh token (invalid|expired)|unauthori[sz]ed/i.test(e.message)),
   );
   if (!hits.length) return [];
   const refreshFail = hits.find((e) => /refresh/i.test(e.message));
@@ -505,6 +514,10 @@ export const DETECTORS: Detector[] = [
   networkLoss,
   otpProblem,
   clockSkew,
+  operationStuckPending,
+  businessDecline,
+  smsDeliveryDelay,
+  clientVersionRejected,
 ];
 
 export function runDetectors(ctx: DetectContext): Finding[] {

@@ -1,0 +1,18 @@
+{
+  "tz": "+05:00",
+  "logs": {
+    "logcat": "logcat.txt",
+    "backend": "backend.jsonl",
+    "processing": "processing.log"
+  },
+  "rootCause": [
+    "slow_dependency",
+    "client_timeout_server_success",
+    "duplicate_operation"
+  ],
+  "explained": [
+    "double_charge",
+    "hang",
+    "error_shown"
+  ]
+}

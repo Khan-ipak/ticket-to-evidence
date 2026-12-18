@@ -74,7 +74,7 @@ export function investigate(opts: InvestigateOptions): Investigation {
   const windowEvents = all.filter((e) => e.ts >= ticket.windowStart && e.ts <= ticket.windowEnd);
   for (const s of sources) s.inWindow = windowEvents.filter((e) => e.source === s.name).length;
 
-  const findings = runDetectors({ ticket, events: all, windowEvents, lang }).sort((a, b) => b.confidence * sev(b.severity) - a.confidence * sev(a.severity));
+  const findings = runDetectors({ ticket, events: all, windowEvents, lang, tzOffsetMin: tz }).sort((a, b) => b.confidence * sev(b.severity) - a.confidence * sev(a.severity));
   const rootCause = buildRootCause(findings, ticket, lang);
   const chainFindings = rootCause.chain.map((r) => findings.find((f) => f.rule === r)!).filter(Boolean);
   const repro = buildRepro(ticket, chainFindings, lang, opts.appPackage);

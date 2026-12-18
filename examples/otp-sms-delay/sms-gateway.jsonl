@@ -1,0 +1,6 @@
+{"ts": "2026-12-12T16:05:40.400Z", "level": "info", "service": "sms-gateway", "msg": "sms submitted to provider", "otpId": "otp-c1", "messageId": "m-7041", "provider": "smsprov-x"}
+{"ts": "2026-12-12T16:09:14.400Z", "level": "info", "service": "sms-gateway", "msg": "delivery report", "messageId": "m-7041", "dlr": "DELIVERED", "provider": "smsprov-x"}
+{"ts": "2026-12-12T16:10:00.400Z", "level": "info", "service": "sms-gateway", "msg": "sms submitted to provider", "otpId": "otp-c2", "messageId": "m-7141", "provider": "smsprov-x"}
+{"ts": "2026-12-12T16:13:18.400Z", "level": "info", "service": "sms-gateway", "msg": "delivery report", "messageId": "m-7141", "dlr": "DELIVERED", "provider": "smsprov-x"}
+{"ts": "2026-12-12T16:14:20.400Z", "level": "info", "service": "sms-gateway", "msg": "sms submitted to provider", "otpId": "otp-c3", "messageId": "m-7241", "provider": "smsprov-x"}
+{"ts": "2026-12-12T16:18:11.400Z", "level": "info", "service": "sms-gateway", "msg": "delivery report", "messageId": "m-7241", "dlr": "DELIVERED", "provider": "smsprov-x"}

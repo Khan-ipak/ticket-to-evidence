@@ -1,0 +1,17 @@
+2026-12-11 09:15:10.100000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:cards] cards loaded card-1=Uzcard ****4402 balance=3215000 default=false card-2=Humo ****1111 balance=12000 default=true
+2026-12-11 09:15:22.100000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:ui] open payment provider=uzonline account=a-55120
+2026-12-11 09:15:30.100000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:payments] submit payment requestId=req-b1f cardId=card-2 amount=50000
+2026-12-11 09:15:30.103000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v1/payments requestId=req-b1f
+2026-12-11 09:15:30.920000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:network] ← 422 https://api.demobank.example/api/v1/payments (817 ms)
+2026-12-11 09:15:30.930000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:payments] <Error> payment failed requestId=req-b1f errorCode=PAYMENT_DECLINED
+2026-12-11 09:15:31.000000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:ui] show alert title="Операция отклонена"
+2026-12-11 09:15:51.100000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:payments] submit payment requestId=req-b2f cardId=card-2 amount=50000
+2026-12-11 09:15:51.103000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v1/payments requestId=req-b2f
+2026-12-11 09:15:51.920000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:network] ← 422 https://api.demobank.example/api/v1/payments (817 ms)
+2026-12-11 09:15:51.930000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:payments] <Error> payment failed requestId=req-b2f errorCode=PAYMENT_DECLINED
+2026-12-11 09:15:52.000000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:ui] show alert title="Операция отклонена"
+2026-12-11 09:16:12.100000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:payments] submit payment requestId=req-b3f cardId=card-2 amount=50000
+2026-12-11 09:16:12.103000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v1/payments requestId=req-b3f
+2026-12-11 09:16:12.920000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:network] ← 422 https://api.demobank.example/api/v1/payments (817 ms)
+2026-12-11 09:16:12.930000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:payments] <Error> payment failed requestId=req-b3f errorCode=PAYMENT_DECLINED
+2026-12-11 09:16:13.000000+0500  iPhone DemoBank[611]: (DemoBank) [uz.demobank:ui] show alert title="Операция отклонена"

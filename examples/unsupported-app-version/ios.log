@@ -1,0 +1,8 @@
+2026-12-13 10:30:05.500000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v1/auth/login requestId=req-d10 appVersion=4.8.2
+2026-12-13 10:30:05.640000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:network] ← 426 https://api.demobank.example/api/v1/auth/login (138 ms)
+2026-12-13 10:30:05.650000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:auth] <Error> login failed: unexpected status 426
+2026-12-13 10:30:05.660000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:ui] show alert title="Что-то пошло не так"
+2026-12-13 10:30:45.500000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:network] → POST https://api.demobank.example/api/v1/auth/login requestId=req-d20 appVersion=4.8.2
+2026-12-13 10:30:45.640000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:network] ← 426 https://api.demobank.example/api/v1/auth/login (138 ms)
+2026-12-13 10:30:45.650000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:auth] <Error> login failed: unexpected status 426
+2026-12-13 10:30:45.660000+0500  iPhone DemoBank[288]: (DemoBank) [uz.demobank:ui] show alert title="Что-то пошло не так"

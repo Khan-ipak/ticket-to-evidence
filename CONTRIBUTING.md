@@ -31,6 +31,12 @@ A detector is `(ctx: DetectContext) => Finding[]` in `src/detectors/rules.ts`.
 5. Add it to `DETECTORS` and add a test in `test/investigate.test.ts`, including a **negative** case
    (a situation that looks similar but is fine, like a correct idempotent replay).
 
+## Adding a case
+
+A case is a folder in `examples/` with `ticket.md`, the logs, `answer.md` (the real root cause in plain words) and `expected.json`
+(`tz`, `logs`, the rules that must be in the root-cause chain, the symptoms that must be explained). `t2e eval` runs all of them; CI does too.
+Write the case and its answer **before** touching detectors, and commit the failing baseline in the PR description.
+
 ## Adding a log format
 
 `src/sources/parse.ts` (`detectFormat` + a line parser) and `src/sources/fields.ts` (field aliases).

@@ -1,0 +1,4 @@
+{"ts": "2026-12-13T05:30:05.560Z", "level": "warn", "service": "auth-api", "msg": "client version 4.8.2 is below minimum supported 4.10.0", "requestId": "req-d10", "appVersion": "4.8.2", "minVersion": "4.10.0"}
+{"ts": "2026-12-13T05:30:05.570Z", "level": "info", "service": "auth-api", "msg": "response sent", "requestId": "req-d10", "method": "POST", "path": "/api/v1/auth/login", "status": 426, "latencyMs": 12}
+{"ts": "2026-12-13T05:30:45.560Z", "level": "warn", "service": "auth-api", "msg": "client version 4.8.2 is below minimum supported 4.10.0", "requestId": "req-d20", "appVersion": "4.8.2", "minVersion": "4.10.0"}
+{"ts": "2026-12-13T05:30:45.570Z", "level": "info", "service": "auth-api", "msg": "response sent", "requestId": "req-d20", "method": "POST", "path": "/api/v1/auth/login", "status": 426, "latencyMs": 12}

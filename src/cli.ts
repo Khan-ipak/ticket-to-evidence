@@ -11,6 +11,7 @@ import { chainFindings, symptomName } from './report/common.js';
 import { renderMarkdown } from './report/markdown.js';
 import { startMcpServer } from './mcp.js';
 import { createJiraIssue, formatPreview, previewJira } from './jira.js';
+import { findCases, formatResults, runCase } from './eval.js';
 import { createInterface } from 'node:readline/promises';
 import type { Investigation, Lane, Lang } from './types.js';
 
@@ -36,6 +37,7 @@ ${bold('Usage')}
   t2e capture --package <pkg>       Dump logcat + device facts via adb
   t2e redact <file> [--mask a,b]    Print a file with PII/secrets masked
   t2e jira --pack <dir> --url <jira> Create the Jira issue from an evidence pack (asks first)
+  t2e eval [dir]                    Check solved cases (folders with expected.json)
   t2e mcp                           Start the MCP server (stdio) for AI agents
 
 ${bold('Investigate options')}
@@ -251,6 +253,15 @@ async function cmdJira(a: Args): Promise<void> {
   for (const w of res.warnings) console.log(yellow(`  ⚠ ${w}`));
 }
 
+function cmdEval(a: Args): void {
+  const root = a._[1] ?? EXAMPLES;
+  const cases = findCases(root);
+  if (!cases.length) throw new Error(`No case folders with expected.json in ${root}`);
+  const results = cases.map((d) => runCase(d));
+  console.log(formatResults(results));
+  if (results.some((r) => !r.pass)) process.exitCode = 1;
+}
+
 function cmdRedact(a: Args): void {
   const file = a._[1];
   const text = !file || file === '-' ? readFileSync(0, 'utf8') : readFileSync(file, 'utf8');
@@ -278,6 +289,8 @@ async function main(): Promise<void> {
       return startMcpServer();
     case 'jira':
       return cmdJira(a);
+    case 'eval':
+      return cmdEval(a);
     default:
       throw new Error(`Unknown command "${cmd}". Run t2e --help`);
   }

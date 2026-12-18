@@ -1,0 +1,5 @@
+2026-12-10T14:40:12.600Z INFO  credit rrn=634410022 issuer=bank-12 amount=2000000 card=9860****7731
+2026-12-10T14:40:13.600Z WARN  issuer bank-12 no response within 1000ms, credit status=UNKNOWN rrn=634410022
+2026-12-10T14:41:13.600Z WARN  issuer bank-12 still not responding, rrn=634410022 queued for reconciliation
+2026-12-10T15:11:11.300Z INFO  reconciliation rrn=634410022 not confirmed by issuer, reversal sent
+2026-12-10T15:11:14.300Z INFO  reversal rrn=634410022 APPROVED took 3000ms

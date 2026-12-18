@@ -13,6 +13,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm install
       - run: npm test
+      - name: Example cases (eval)
+        run: node dist/src/cli.js eval
       - run: node dist/src/cli.js demo --out /tmp/demo && test -s /tmp/demo/report.html
       - name: Packed tarball installs and runs
         run: |
