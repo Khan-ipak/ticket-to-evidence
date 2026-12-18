@@ -10,7 +10,7 @@ import { Redactor } from './redact.js';
 import { parseTzOffset } from './time.js';
 import type { Lane } from './types.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export interface LogInput {
   name: string;

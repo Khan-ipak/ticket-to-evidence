@@ -1,6 +1,6 @@
 {
   "name": "ticket-to-evidence",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn a customer complaint into an evidence-backed bug report: correlates mobile + backend + upstream logs, finds the root-cause chain, redacts PII, and writes a Jira-ready defect with repro steps.",
   "homepage": "https://github.com/Khan-ipak/ticket-to-evidence#readme",
   "repository": {
