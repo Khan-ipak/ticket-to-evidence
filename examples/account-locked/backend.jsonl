@@ -1,0 +1,6 @@
+{"ts": "2026-12-16T03:10:00.050Z", "level": "warn", "service": "auth-api", "msg": "pin check failed", "path": "/api/v1/auth/pin", "status": 401, "userId": "u-77001", "failedAttempts": 1}
+{"ts": "2026-12-16T03:10:08.050Z", "level": "warn", "service": "auth-api", "msg": "pin check failed", "path": "/api/v1/auth/pin", "status": 401, "userId": "u-77001", "failedAttempts": 2}
+{"ts": "2026-12-16T03:10:16.050Z", "level": "warn", "service": "auth-api", "msg": "pin check failed", "path": "/api/v1/auth/pin", "status": 401, "userId": "u-77001", "failedAttempts": 3}
+{"ts": "2026-12-16T03:10:16.060Z", "level": "warn", "service": "auth-api", "msg": "account locked after 3 failed PIN attempts", "userId": "u-77001", "lockedUntil": "2026-12-16T05:10:16Z", "lockReason": "PIN_ATTEMPTS"}
+{"ts": "2026-12-16T03:10:24.050Z", "level": "warn", "service": "auth-api", "msg": "login rejected: account locked", "path": "/api/v1/auth/pin", "status": 423, "userId": "u-77001", "failedAttempts": 3}
+{"ts": "2026-12-16T03:10:32.050Z", "level": "warn", "service": "auth-api", "msg": "login rejected: account locked", "path": "/api/v1/auth/pin", "status": 423, "userId": "u-77001", "failedAttempts": 3}

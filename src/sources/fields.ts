@@ -17,6 +17,7 @@ const ALIASES: Record<string, string[]> = {
   errorCode: ['error_code', 'errorcode'],
   responseCode: ['responsecode', 'response_code', 'rc', 'iso_code', 'isocode', 'isoresponsecode', 'actioncode', 'action_code', 'declinecode', 'decline_code'],
   messageId: ['messageid', 'message_id', 'msgid', 'msg_id', 'smsid', 'sms_id'],
+  providerState: ['providerstate', 'provider_state', 'provider_status', 'providerstatus'],
   otpId: ['otpid', 'otp_id', 'challengeid', 'challenge_id'],
 };
 

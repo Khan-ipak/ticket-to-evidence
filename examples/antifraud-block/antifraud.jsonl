@@ -1,0 +1,3 @@
+{"ts": "2026-12-16T19:41:00.150Z", "level": "warn", "service": "antifraud", "msg": "transaction blocked by rule", "rrn": "637900451", "rule": "R-212 first foreign e-com high amount", "score": 91, "threshold": 80, "action": "BLOCK", "card": "4140****7710"}
+{"ts": "2026-12-16T19:43:00.150Z", "level": "warn", "service": "antifraud", "msg": "transaction blocked by rule", "rrn": "637910451", "rule": "R-212 first foreign e-com high amount", "score": 91, "threshold": 80, "action": "BLOCK", "card": "4140****7710"}
+{"ts": "2026-12-16T19:43:00.400Z", "level": "warn", "service": "antifraud", "msg": "card temporarily blocked after repeated high-risk attempts", "card": "4140****7710", "action": "CARD_TEMP_BLOCK", "unblock": "call center or app confirmation"}

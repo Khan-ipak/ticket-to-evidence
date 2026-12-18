@@ -1,0 +1,5 @@
+12-14 12:20:08.000  5120  5144 I PaymentViewModel: submit payment requestId=req-e1a2 provider=mobile-op-3 account=+998977001122 amount=30000
+12-14 12:20:08.003  5120  5150 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v1/payments
+12-14 12:20:08.003  5120  5150 I okhttp.OkHttpClient: X-Request-Id: req-e1a2
+12-14 12:20:09.210  5120  5150 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v1/payments (1207ms)
+12-14 12:20:09.220  5120  5120 I ReceiptScreen: show "Платёж успешно выполнен" paymentId=PM-20261214-88120

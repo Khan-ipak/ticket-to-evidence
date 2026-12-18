@@ -1,0 +1,15 @@
+12-16 08:10:00.000  6600  6630 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v1/auth/pin
+12-16 08:10:00.090  6600  6630 I okhttp.OkHttpClient: <-- 401 https://api.demobank.example/api/v1/auth/pin (88ms)
+12-16 08:10:00.095  6600  6600 I PinScreen: show error "Неверный PIN"
+12-16 08:10:08.000  6600  6630 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v1/auth/pin
+12-16 08:10:08.090  6600  6630 I okhttp.OkHttpClient: <-- 401 https://api.demobank.example/api/v1/auth/pin (88ms)
+12-16 08:10:08.095  6600  6600 I PinScreen: show error "Неверный PIN"
+12-16 08:10:16.000  6600  6630 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v1/auth/pin
+12-16 08:10:16.090  6600  6630 I okhttp.OkHttpClient: <-- 401 https://api.demobank.example/api/v1/auth/pin (88ms)
+12-16 08:10:16.095  6600  6600 I PinScreen: show error "Неверный PIN"
+12-16 08:10:24.000  6600  6630 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v1/auth/pin
+12-16 08:10:24.090  6600  6630 I okhttp.OkHttpClient: <-- 423 https://api.demobank.example/api/v1/auth/pin (88ms)
+12-16 08:10:24.095  6600  6600 I PinScreen: show error "Попробуйте позже"
+12-16 08:10:32.000  6600  6630 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v1/auth/pin
+12-16 08:10:32.090  6600  6630 I okhttp.OkHttpClient: <-- 423 https://api.demobank.example/api/v1/auth/pin (88ms)
+12-16 08:10:32.095  6600  6600 I PinScreen: show error "Попробуйте позже"

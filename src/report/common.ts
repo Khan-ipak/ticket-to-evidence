@@ -11,6 +11,7 @@ const SYMPTOM_NAMES: Record<Symptom, [string, string]> = {
   otp: ['OTP / SMS code problem', 'Проблема с OTP / SMS-кодом'],
   cannot_login: ['Cannot log in', 'Не может войти'],
   slow: ['Slow', 'Медленно'],
+  wrong_balance: ['Wrong or outdated balance', 'Неверный или устаревший баланс'],
 };
 
 export function symptomName(s: Symptom, lang: Lang): string {

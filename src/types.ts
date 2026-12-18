@@ -28,7 +28,8 @@ export type Symptom =
   | 'logout'
   | 'otp'
   | 'cannot_login'
-  | 'slow';
+  | 'slow'
+  | 'wrong_balance';
 
 export interface TicketFacts {
   id: string;

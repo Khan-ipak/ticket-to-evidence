@@ -17,9 +17,9 @@ const SYMPTOMS: Record<Symptom, RegExp[]> = {
     /qotib qol|osilib qol|yuklanmayapti|aylanib turibdi/iu,
   ],
   error_shown: [
-    /\berror\b|went wrong|failed|failure|declined/i,
-    /ошибк|не удалось|что-то пошло не так|отказ|отклон/iu,
-    /xato|xatolik|amalga oshmadi|rad etildi|eskirgan/iu,
+    /\berror\b|went wrong|failed|failure|declined|(didn'?t|doesn'?t|does not|did not) go through|try again later/i,
+    /ошибк|не удалось|что-то пошло не так|отказ|отклон|не прош[её]л|не прошла|не проходит|попробуйте позже/iu,
+    /xato|xatolik|amalga oshmadi|rad etildi|eskirgan|o['ʻ‘`]tmadi/iu,
   ],
   money_not_arrived: [
     /(not|never|didn'?t|hasn'?t|has not) (arrive|receive|credit|got|get)|money (is )?missing|not credited|where is (my|the) money/i,
@@ -39,6 +39,11 @@ const SYMPTOMS: Record<Symptom, RegExp[]> = {
   otp: [/\b(otp|sms code|verification code|one[- ]time)\b/i, /смс[- ]?код|sms[- ]?код|код подтвержд|код не прих/iu, /sms[- ]?kod|tasdiqlash kodi/iu],
   cannot_login: [/can'?t (log ?in|sign in)|unable to (log ?in|sign in)|login fail/i, /не могу (войти|зайти)|не входит|не пускает/iu, /kira olmayapman/iu],
   slow: [/\b(slow|takes forever|very long)\b/i, /медленн|тормоз|очень долго|долго/iu, /sekin/iu],
+  wrong_balance: [
+    /wrong balance|balance (is )?(wrong|not updated|outdated|stale|old)|old balance/i,
+    /(неправильн|неверн|стар|не тот)\p{L}* баланс|баланс\p{L}* (старый|неправильн|неверн|не обнов|не измен)|не обновля\p{L}* баланс/iu,
+    /balans (noto['ʻ‘`]g['ʻ‘`]ri|yangilanmadi|eski|o['ʻ‘`]zgarmadi)/iu,
+  ],
 };
 
 const CURRENCY: Array<[RegExp, string]> = [

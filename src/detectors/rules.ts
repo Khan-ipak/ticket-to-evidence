@@ -14,7 +14,7 @@ import {
   sec,
 } from './util.js';
 import { IOS_SYSTEM_IMAGES } from '../sources/ios.js';
-import { businessDecline, clientVersionRejected, operationStuckPending, smsDeliveryDelay } from './business.js';
+import { accountLocked, businessDecline, clientVersionRejected, fraudBlock, operationStuckPending, providerNotConfirmed, smsDeliveryDelay, staleCache } from './business.js';
 
 const ev = (e: LogEvent, note: string): EvidenceRef => ({ eventId: e.id, note });
 const serverSide = (e: LogEvent) => e.lane !== 'client';
@@ -243,7 +243,7 @@ export const slowDependency: Detector = (ctx) => {
         L(lang, `Check ${worst.source} health/SLA for this period and add a latency alert (p99 > 10 s).`, `Проверить здоровье/SLA ${worst.source} за этот период и добавить алерт по задержке (p99 > 10 с).`),
         L(lang, 'Add a circuit breaker / bounded timeout towards this dependency with a clear "pending" outcome.', 'Добавить circuit breaker / ограниченный таймаут к этой зависимости с понятным статусом «в обработке».'),
       ],
-      leadsTo: ['client_timeout_server_success', 'server_errors'],
+      leadsTo: ['client_timeout_server_success', 'server_errors', 'provider_not_confirmed'],
       facts: { maxLatencyMs: ms, source: worst.source, medianMs: median ?? 0 },
     },
   ];
@@ -518,6 +518,10 @@ export const DETECTORS: Detector[] = [
   businessDecline,
   smsDeliveryDelay,
   clientVersionRejected,
+  providerNotConfirmed,
+  staleCache,
+  accountLocked,
+  fraudBlock,
 ];
 
 export function runDetectors(ctx: DetectContext): Finding[] {

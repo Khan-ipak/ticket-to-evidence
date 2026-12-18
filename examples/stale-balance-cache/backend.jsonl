@@ -1,0 +1,6 @@
+{"ts": "2026-12-15T09:31:47.700Z", "level": "info", "service": "accounts-api", "msg": "balance computed", "userId": "u-40122", "balance": 120000}
+{"ts": "2026-12-15T10:32:00.000Z", "level": "info", "service": "accounts-api", "msg": "incoming credit posted", "userId": "u-40122", "operationId": "CR-20261215-00031", "amount": 4500000, "state": "COMPLETED"}
+{"ts": "2026-12-15T10:32:01.000Z", "level": "warn", "service": "accounts-api", "msg": "cache invalidation publish failed: broker unavailable", "userId": "u-40122", "key": "balance:u-40122"}
+{"ts": "2026-12-15T11:02:00.020Z", "level": "info", "service": "edge-cache", "msg": "cache hit", "path": "/api/v1/accounts/balance", "cache": "HIT", "ageSec": 5412, "ttlSec": 30, "userId": "u-40122"}
+{"ts": "2026-12-15T11:02:45.020Z", "level": "info", "service": "edge-cache", "msg": "cache hit", "path": "/api/v1/accounts/balance", "cache": "HIT", "ageSec": 5412, "ttlSec": 30, "userId": "u-40122"}
+{"ts": "2026-12-15T11:03:30.020Z", "level": "info", "service": "edge-cache", "msg": "cache hit", "path": "/api/v1/accounts/balance", "cache": "HIT", "ageSec": 5412, "ttlSec": 30, "userId": "u-40122"}
