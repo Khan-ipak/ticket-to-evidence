@@ -26,11 +26,3 @@ git push origin main --follow-tags
 
 Через пару минут пакет появится на npmjs.com, а на GitHub — Release с автоматическими заметками.
 Если тег не совпадает с версией в `package.json` или секрета нет, workflow остановится с понятной ошибкой.
-
-## После первой публикации
-
-Добавьте значок npm в начало README:
-
-```markdown
-[![npm](https://img.shields.io/npm/v/ticket-to-evidence)](https://www.npmjs.com/package/ticket-to-evidence)
-```
