@@ -1,0 +1,14 @@
+{
+  "tz": "+05:00",
+  "logs": {
+    "logcat": "logcat.txt",
+    "backend": "backend.jsonl",
+    "biller-gateway": "biller-gateway.jsonl"
+  },
+  "rootCause": [
+    "provider_not_confirmed"
+  ],
+  "explained": [
+    "money_not_arrived"
+  ]
+}

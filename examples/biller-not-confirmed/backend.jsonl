@@ -1,0 +1,4 @@
+{"ts": "2026-12-14T07:20:08.120Z", "level": "info", "service": "payment-api", "msg": "request received", "requestId": "req-e1a2", "method": "POST", "path": "/api/v1/payments", "provider": "mobile-op-3", "amount": 30000, "idempotencyKey": "5f2a"}
+{"ts": "2026-12-14T07:20:08.700Z", "level": "info", "service": "payment-api", "msg": "card debited", "requestId": "req-e1a2", "paymentId": "PM-20261214-88120", "amount": 30000}
+{"ts": "2026-12-14T07:20:09.150Z", "level": "info", "service": "payment-api", "msg": "payment completed, notifying provider asynchronously", "requestId": "req-e1a2", "paymentId": "PM-20261214-88120", "state": "COMPLETED"}
+{"ts": "2026-12-14T07:20:09.160Z", "level": "info", "service": "payment-api", "msg": "response sent", "requestId": "req-e1a2", "path": "/api/v1/payments", "status": 200, "latencyMs": 1040}

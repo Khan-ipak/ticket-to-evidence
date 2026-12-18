@@ -1,0 +1,4 @@
+{"ts": "2026-12-14T07:20:09.300Z", "level": "info", "service": "biller-gateway", "msg": "provider notify", "paymentId": "PM-20261214-88120", "provider": "mobile-op-3", "attempt": 1}
+{"ts": "2026-12-14T07:20:19.300Z", "level": "warn", "service": "biller-gateway", "msg": "provider notify failed: timeout after 10000ms", "paymentId": "PM-20261214-88120", "provider": "mobile-op-3", "attempt": 1}
+{"ts": "2026-12-14T07:21:19.300Z", "level": "warn", "service": "biller-gateway", "msg": "provider notify failed: HTTP 503", "paymentId": "PM-20261214-88120", "provider": "mobile-op-3", "attempt": 2, "status": 503}
+{"ts": "2026-12-14T07:26:19.300Z", "level": "error", "service": "biller-gateway", "msg": "provider notify failed after 3 attempts, moved to manual queue", "paymentId": "PM-20261214-88120", "provider": "mobile-op-3", "attempt": 3, "providerState": "NOT_CONFIRMED"}

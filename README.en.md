@@ -131,6 +131,10 @@ t2e capture --package com.bank.app     # logcat + crash buffer + model/OS/app ve
 | `business_decline` | Issuer decline by ISO 8583 code (51 insufficient funds, 54 expired, 61 limit, 91 issuer unavailable…); separates "the bank said no" from a failure and notices when the app hid the reason | "declined, but I have money" |
 | `sms_delivery_delay` | One-time code delivered after it expired (delivery report vs code TTL) | "the code is already expired when it arrives" |
 | `client_version_rejected` | Server rejects an old app version (426 / below minimum) while the app shows a generic error | "can't log in, it worked yesterday" |
+| `provider_not_confirmed` | The bank debited the customer, but the service provider (mobile operator, utility) never got the payment: notify failed, payment in a manual queue | "topped up my phone, money left, balance didn't change" |
+| `stale_cache` | Response served from cache older than its TTL (e.g. balance before a credit), failed invalidation | "old balance, but I got the SMS about the credit" |
+| `account_locked` | Login locked after wrong PIN/password (423) with unlock time; 429 rate limiting | "it says try again later" |
+| `fraud_block` | Operation or the whole card blocked by antifraud (rule, risk score, code 59) | "my card doesn't work abroad" |
 | `clock_skew` | Device and server time disagree, or the wrong `--tz` was passed. It protects the investigation itself | — |
 
 Detectors link into a causal graph (`slow_dependency → client_timeout_server_success → duplicate_operation`).
@@ -152,7 +156,7 @@ If the project doesn't allow setting priority, the issue is created without it a
 
 ## Checking against solved cases
 
-`examples/` holds five incidents with the right answer (`answer.md`) and the expected result (`expected.json`): double charge, stuck-and-reversed transfer, issuer decline, expired SMS codes, unsupported app version.
+`examples/` holds nine incidents with the right answer (`answer.md`) and the expected result (`expected.json`): double charge, stuck-and-reversed transfer, issuer decline, expired SMS codes, unsupported app version, provider never confirmed a payment, stale cached balance, locked login, card blocked by antifraud.
 
 ```bash
 npx ticket-to-evidence eval            # built-in examples

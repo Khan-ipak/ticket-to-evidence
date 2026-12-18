@@ -1,0 +1,4 @@
+2026-12-16T19:41:00.000Z INFO  authorize rrn=637900451 card=4140****7710 amount=4500000 merchant=hotel-ist country=TR mcc=7011
+2026-12-16T19:41:00.310Z WARN  authorize rrn=637900451 DECLINED rc=59 took 310ms
+2026-12-16T19:43:00.000Z INFO  authorize rrn=637910451 card=4140****7710 amount=4500000 merchant=hotel-ist country=TR mcc=7011
+2026-12-16T19:43:00.310Z WARN  authorize rrn=637910451 DECLINED rc=59 took 310ms

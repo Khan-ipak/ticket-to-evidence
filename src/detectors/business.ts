@@ -101,6 +101,7 @@ const RC: Record<string, { en: string; ru: string; customer: boolean }> = {
   '51': { en: 'insufficient funds', ru: 'недостаточно средств', customer: true },
   '54': { en: 'expired card', ru: 'срок действия карты истёк', customer: true },
   '55': { en: 'incorrect PIN', ru: 'неверный PIN', customer: true },
+  '59': { en: 'suspected fraud', ru: 'подозрение на мошенничество', customer: true },
   '57': { en: 'transaction not permitted to cardholder', ru: 'операция запрещена для этой карты', customer: true },
   '61': { en: 'exceeds amount limit', ru: 'превышен лимит по сумме', customer: true },
   '62': { en: 'restricted card', ru: 'карта ограничена', customer: true },
@@ -243,6 +244,199 @@ export const clientVersionRejected: Detector = (ctx) => {
         L(lang, 'Before raising the minimum version, make sure the old versions render the 426 response as an "update the app" message (or use a remote force-update flag).', 'Прежде чем поднимать минимальную версию, убедиться, что старые версии показывают ответ 426 как «обновите приложение» (или использовать удалённый флаг принудительного обновления).'),
       ],
       facts: { appVersion: appVersion ?? '', minVersion: minVersion ?? '' },
+    },
+  ];
+};
+
+/* -------------------------------------------------------------------------- */
+/* Paid at the bank, the service provider never confirmed                     */
+/* -------------------------------------------------------------------------- */
+const PROVIDER_FAIL = /(notify|notification|callback|delivery to provider|provider)\b.*\b(failed|error|timeout|rejected)|not confirmed by provider|manual queue|provider (error|rejected|unavailable)/i;
+
+export const providerNotConfirmed: Detector = (ctx) => {
+  const { lang, events, ticket } = ctx;
+  const out: Finding[] = [];
+  const byOp = groupBy(
+    events.filter((e) => e.fields.operationId),
+    (e) => e.fields.operationId,
+  );
+  for (const [opId, list] of byOp) {
+    const done = list.find((e) => FINAL_OK.test(e.fields.state ?? ''));
+    if (!done || done.ts < ticket.windowStart || done.ts > ticket.windowEnd) continue;
+    const fails = list.filter((e) => e.ts >= done.ts && (PROVIDER_FAIL.test(e.message) || /^(not_confirmed|failed|rejected|unknown)$/i.test(e.fields.providerState ?? '')));
+    if (!fails.length) continue;
+    // A later confirmation means the retry worked: nothing to report.
+    const confirmed = list.some((e) => e.ts > fails[0]!.ts && (/^(confirmed|delivered|success|completed)$/i.test(e.fields.providerState ?? '') || /(provider|notify|callback)\b.*\b(confirmed|succeeded|delivered|ok)\b/i.test(e.message)) && !PROVIDER_FAIL.test(e.message));
+    if (confirmed) continue;
+    const last = fails[fails.length - 1]!;
+    const provider = list.find((e) => e.fields.provider)?.fields.provider;
+    const manual = fails.some((e) => /manual queue|manual/i.test(e.message));
+    const shownOk = events.find((e) => e.lane === 'client' && e.ts >= done.ts - 5_000 && e.ts <= done.ts + 60_000 && /success|успешно|muvaffaqiyatli/i.test(e.message));
+    const evidence: EvidenceRef[] = [ev(done, L(lang, `Bank side: ${opId} completed (card debited)`, `На стороне банка: ${opId} выполнен (деньги списаны)`))];
+    if (shownOk) evidence.push(ev(shownOk, L(lang, 'App shows "success" before the provider confirmed', 'Приложение показывает «успешно» до подтверждения поставщиком')));
+    for (const f of fails.slice(0, 3)) evidence.push(ev(f, L(lang, `Provider${provider ? ` ${provider}` : ''} did not confirm`, `Поставщик${provider ? ` ${provider}` : ''} не подтвердил платёж`)));
+    if (fails.length > 3) evidence.push(ev(last, L(lang, manual ? 'Gave up, moved to manual queue' : 'Last failed attempt', manual ? 'Попытки исчерпаны, платёж в ручной очереди' : 'Последняя неудачная попытка')));
+    out.push({
+      rule: 'provider_not_confirmed',
+      title: L(lang, 'Paid at the bank, but the service provider never got the payment', 'Банк списал деньги, но поставщик услуги платёж не получил'),
+      severity: 'high',
+      confidence: 0.9,
+      summary: L(
+        lang,
+        `${opId} is completed at the bank, but notifying ${provider ?? 'the provider'} failed ${fails.length} time(s)${manual ? ' and the payment was moved to a manual queue' : ''}. The provider does not see the payment.`,
+        `${opId} выполнен в банке, но уведомить ${provider ?? 'поставщика'} не удалось (${fails.length} попытк.)${manual ? ', платёж ушёл в ручную очередь' : ''}. Поставщик платежа не видит.`,
+      ),
+      evidence,
+      explains: ['money_not_arrived'],
+      recommendations: [
+        L(lang, `Resend ${opId} to the provider from the manual queue (or refund) and tell the customer when.`, `Повторно отправить ${opId} поставщику из ручной очереди (или вернуть деньги) и сообщить клиенту срок.`),
+        ...(shownOk ? [L(lang, 'Show "payment accepted, waiting for the provider" until the provider confirms, not "success".', 'До подтверждения поставщиком показывать «платёж принят, ожидаем подтверждения», а не «успешно».')] : []),
+        L(lang, `Alert on provider notify failures for ${provider ?? 'each provider'}.`, `Добавить алерт на ошибки уведомления поставщика ${provider ?? ''}.`.trim()),
+      ],
+      facts: { operationId: opId, attempts: fails.length },
+    });
+  }
+  return out.slice(0, 3);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Stale data served from a cache                                             */
+/* -------------------------------------------------------------------------- */
+const secs = (v: string | undefined) => (v === undefined ? undefined : Number(String(v).replace(/s$/i, '')));
+
+export const staleCache: Detector = (ctx) => {
+  const { lang, events } = ctx;
+  const hits = ctx.windowEvents.filter((e) => /hit/i.test(e.fields.cache ?? '') || /\bcache[= ]hit\b/i.test(e.message));
+  const stale = hits
+    .map((e) => {
+      const age = secs(e.fields.ageSec ?? e.fields.age);
+      const ttl = secs(e.fields.ttlSec ?? e.fields.ttl);
+      return { e, age, ttl };
+    })
+    .filter((x) => x.age !== undefined && Number.isFinite(x.age) && (x.ttl ? x.age > x.ttl * 2 : x.age > 600));
+  if (!stale.length) return [];
+  const worst = stale.reduce((a, b) => (b.age! > a.age! ? b : a));
+  const invalidation = events.find((e) => e.ts <= worst.e.ts && /invalidat\w*.*(fail|error)|(purge|evict)\w*.*(fail|error)|cache.*(publish|broker).*(fail|unavailable)/i.test(e.message));
+  const changed = events.find((e) => e.ts < worst.e.ts && e.ts > worst.e.ts - worst.age! * 1000 && FINAL_OK.test(e.fields.state ?? '') && (e.fields.amount || e.fields.operationId));
+  const path = worst.e.fields.path ?? stale.find((x) => x.e.fields.path)?.e.fields.path;
+  const evidence: EvidenceRef[] = [];
+  if (changed) evidence.push(ev(changed, L(lang, `Data changed: ${changed.fields.operationId ?? 'operation'} posted`, `Данные изменились: проведена операция ${changed.fields.operationId ?? ''}`.trim())));
+  if (invalidation) evidence.push(ev(invalidation, L(lang, 'Cache invalidation failed', 'Сброс кэша не удался')));
+  for (const s of stale.slice(0, 2)) evidence.push(ev(s.e, L(lang, `Served from cache, ${Math.round(s.age! / 60)} min old${s.ttl ? ` (TTL ${s.ttl} s)` : ''}`, `Ответ из кэша возрастом ${Math.round(s.age! / 60)} мин${s.ttl ? ` (TTL ${s.ttl} с)` : ''}`)));
+  return [
+    {
+      rule: 'stale_cache',
+      title: L(lang, `Outdated data from cache${path ? ` (${path})` : ''}`, `Устаревшие данные из кэша${path ? ` (${path})` : ''}`),
+      severity: 'medium',
+      confidence: worst.ttl ? 0.92 : 0.75,
+      summary: L(
+        lang,
+        `${path ?? 'The response'} is served from cache ${Math.round(worst.age! / 60)} min old${worst.ttl ? ` while its TTL is ${worst.ttl} s` : ''}${changed ? `, after ${changed.fields.operationId ?? 'a change'} was posted` : ''}${invalidation ? '; the invalidation failed' : ''}. The customer sees data from before the change.`,
+        `${path ?? 'Ответ'} отдаётся из кэша возрастом ${Math.round(worst.age! / 60)} мин${worst.ttl ? ` при TTL ${worst.ttl} с` : ''}${changed ? `, хотя после этого проведена операция ${changed.fields.operationId ?? ''}` : ''}${invalidation ? '; сброс кэша не удался' : ''}. Клиент видит данные до изменения.`,
+      ),
+      evidence,
+      explains: ['wrong_balance'],
+      recommendations: [
+        L(lang, 'Purge the cache entry for this customer now.', 'Сбросить запись кэша для этого клиента.'),
+        L(lang, 'Enforce the TTL at the cache (max-age), retry failed invalidations, alert on cache age > TTL.', 'Соблюдать TTL на уровне кэша (max-age), повторять неудачные сбросы, алерт на возраст кэша больше TTL.'),
+      ],
+      facts: { ageSec: worst.age!, ttlSec: worst.ttl ?? 0 },
+    },
+  ];
+};
+
+/* -------------------------------------------------------------------------- */
+/* Login locked after failed attempts / rate limited                          */
+/* -------------------------------------------------------------------------- */
+export const accountLocked: Detector = (ctx) => {
+  const { lang } = ctx;
+  const tz = ctx.tzOffsetMin ?? 0;
+  // Login/account locks only: a blocked *card* is antifraud's business (fraud_block).
+  const lock = ctx.windowEvents.find(
+    (e) => !/\bcard\b|карт/i.test(e.message) && (/locked after|account (is )?(locked|blocked)|(login|sign-?in|user) (is )?(temporarily )?(locked|blocked)|too many (failed )?(attempts|tries)/i.test(e.message) || !!e.fields.lockedUntil),
+  );
+  const r423 = ctx.windowEvents.filter((e) => httpStatus(e) === 423);
+  const r429 = ctx.windowEvents.filter((e) => httpStatus(e) === 429);
+  if (!lock && !r423.length && !r429.length) return [];
+  const rateOnly = !lock && !r423.length;
+  const until = (lock?.fields.lockedUntil && Date.parse(lock.fields.lockedUntil)) || undefined;
+  const why = `${lock?.fields.lockReason ?? ''} ${lock?.message ?? ''}`;
+  const reason = /pin/i.test(why) ? 'PIN' : /password|парол/i.test(why) ? L(lang, 'password', 'пароля') : /otp|sms|code|код/i.test(why) ? L(lang, 'code', 'кода') : undefined;
+  const attempts = lock?.fields.failedAttempts ?? /after (\d+)/.exec(lock?.message ?? '')?.[1];
+  const shown = ctx.windowEvents.find((e) => e.lane === 'client' && /try again later|попробуйте позже|keyinroq|something went wrong|что-то пошло не так/i.test(e.message));
+  const firstFail = ctx.windowEvents.find((e) => httpStatus(e) === 401 && /pin|password|login|auth/i.test((e.fields.path ?? '') + e.message));
+  const evidence: EvidenceRef[] = [];
+  if (firstFail) evidence.push(ev(firstFail, L(lang, 'First failed attempt', 'Первая неудачная попытка')));
+  if (lock) evidence.push(ev(lock, L(lang, `Locked${attempts ? ` after ${attempts} failed attempts` : ''}${until ? ` until ${fmtClock(until, tz).slice(0, 5)}` : ''}`, `Заблокировано${attempts ? ` после ${attempts} неудачных попыток` : ''}${until ? ` до ${fmtClock(until, tz).slice(0, 5)}` : ''}`)));
+  const resp = r423[0] ?? r429[0];
+  if (resp) evidence.push(ev(resp, `HTTP ${httpStatus(resp)}`));
+  if (shown) evidence.push(ev(shown, L(lang, 'The app shows no reason and no unlock time', 'Приложение не показывает причину и время разблокировки')));
+  return [
+    {
+      rule: 'account_locked',
+      title: rateOnly
+        ? L(lang, 'Requests are rate-limited (HTTP 429)', 'Запросы ограничены по частоте (HTTP 429)')
+        : L(lang, `Login is locked${reason ? ` after failed ${reason} attempts` : ''}`, `Вход заблокирован${reason ? ` после неверного ввода ${reason}` : ''}`),
+      severity: 'low',
+      confidence: lock ? 0.93 : 0.8,
+      summary: rateOnly
+        ? L(lang, `${r429.length} request(s) rejected with 429 Too Many Requests.`, `${r429.length} запрос(ов) отклонены с кодом 429 Too Many Requests.`)
+        : L(
+            lang,
+            `This is a protection, not a failure: ${attempts ? `${attempts} wrong attempts` : 'repeated failures'} locked the login${until ? ` until ${fmtClock(until, tz).slice(0, 5)}` : ''}.${shown ? ' The app only says "try again later".' : ''}`,
+            `Это защита, а не сбой: ${attempts ? `после ${attempts} неверных попыток` : 'после повторных ошибок'} вход заблокирован${until ? ` до ${fmtClock(until, tz).slice(0, 5)}` : ''}.${shown ? ' Приложение пишет только «Попробуйте позже».' : ''}`,
+          ),
+      evidence,
+      explains: ['cannot_login', 'error_shown'],
+      recommendations: rateOnly
+        ? [L(lang, 'Check what client loop causes the burst; show a clear wait message.', 'Проверить, какой цикл в клиенте создаёт всплеск запросов; показывать понятное сообщение об ожидании.')]
+        : [
+            L(lang, `Tell the customer why${until ? ` and when it unlocks (${fmtClock(until, tz).slice(0, 5)})` : ''}; offer recovery via SMS / call center.`, `Объяснить клиенту причину${until ? ` и время разблокировки (${fmtClock(until, tz).slice(0, 5)})` : ''}; предложить восстановление через SMS / колл-центр.`),
+            L(lang, 'Show the lock reason and unlock time in the app for HTTP 423.', 'Для ответа 423 показывать в приложении причину блокировки и время разблокировки.'),
+          ],
+      facts: { until: until ?? 0 },
+    },
+  ];
+};
+
+/* -------------------------------------------------------------------------- */
+/* Blocked by antifraud                                                       */
+/* -------------------------------------------------------------------------- */
+export const fraudBlock: Detector = (ctx) => {
+  const { lang } = ctx;
+  const blocks = ctx.windowEvents.filter(
+    (e) => (/antifraud|anti-fraud|fraud|risk/i.test(`${e.tag ?? ''} ${e.source} ${e.message}`) && /block|declin|deny|reject/i.test(`${e.fields.action ?? ''} ${e.message}`)) || e.fields.responseCode === '59',
+  );
+  if (!blocks.length) return [];
+  const ruleEv = blocks.find((e) => e.fields.rule || e.fields.score);
+  const cardBlock = blocks.find((e) => /card.*(temporar\w*|fully)? ?block|CARD_TEMP_BLOCK|card blocked/i.test(`${e.fields.action ?? ''} ${e.message}`));
+  const card = blocks.map((e) => e.fields.card).find(Boolean);
+  // The same attempt is logged by antifraud and by processing: count per source, take the max.
+  const attempts = Math.max(1, ...[...groupBy(blocks.filter((e) => e !== cardBlock), (e) => e.source).values()].map((l) => l.length));
+  const evidence: EvidenceRef[] = [];
+  if (ruleEv) evidence.push(ev(ruleEv, L(lang, `Rule ${ruleEv.fields.rule ?? ''}: risk score ${ruleEv.fields.score ?? '?'}${ruleEv.fields.threshold ? ` > ${ruleEv.fields.threshold}` : ''}`.trim(), `Правило ${ruleEv.fields.rule ?? ''}: оценка риска ${ruleEv.fields.score ?? '?'}${ruleEv.fields.threshold ? ` при пороге ${ruleEv.fields.threshold}` : ''}`.trim())));
+  const rc59 = blocks.find((e) => e.fields.responseCode === '59');
+  if (rc59) evidence.push(ev(rc59, L(lang, 'Declined: code 59 (suspected fraud)', 'Отказ: код 59 (подозрение на мошенничество)')));
+  if (cardBlock) evidence.push(ev(cardBlock, L(lang, 'The whole card is temporarily blocked', 'Карта временно заблокирована целиком')));
+  return [
+    {
+      rule: 'fraud_block',
+      title: cardBlock ? L(lang, 'Card blocked by antifraud', 'Карта заблокирована антифродом') : L(lang, 'Payment blocked by antifraud', 'Платёж заблокирован антифродом'),
+      severity: 'medium',
+      confidence: ruleEv ? 0.93 : 0.8,
+      summary: L(
+        lang,
+        `Antifraud blocked ${attempts} attempt(s)${card ? ` on ${card}` : ''}${ruleEv?.fields.rule ? ` by rule ${ruleEv.fields.rule}` : ''}.${cardBlock ? ' After repeated attempts the whole card was temporarily blocked, so other payments fail too.' : ''} This is a protection decision, not a system failure.`,
+        `Антифрод заблокировал попыток: ${attempts}${card ? ` (карта ${card})` : ''}${ruleEv?.fields.rule ? `, правило ${ruleEv.fields.rule}` : ''}.${cardBlock ? ' После повторной попытки карта временно заблокирована целиком — поэтому не проходят и другие оплаты.' : ''} Это защитное решение, а не сбой системы.`,
+      ),
+      evidence,
+      explains: ['error_shown'],
+      recommendations: [
+        L(lang, 'Verify the customer and confirm the operation (app or call center) to unblock the card.', 'Подтвердить личность клиента и операцию (в приложении или через колл-центр), чтобы разблокировать карту.'),
+        L(lang, 'Offer a "travel mode" before trips abroad; tell the customer the reason instead of a generic decline.', 'Предлагать «режим путешествия» перед поездками; сообщать клиенту причину вместо общего отказа.'),
+      ],
+      leadsTo: ['business_decline'],
+      facts: { cardBlocked: cardBlock ? 1 : 0 },
     },
   ];
 };
