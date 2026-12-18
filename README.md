@@ -4,7 +4,7 @@
 
 # ticket-to-evidence
 
-[![CI](https://github.com/Khan-ipak/ticket-to-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/Khan-ipak/ticket-to-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/ticket-to-evidence)](https://www.npmjs.com/package/ticket-to-evidence) [![CI](https://github.com/Khan-ipak/ticket-to-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/Khan-ipak/ticket-to-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Превращает жалобу клиента в баг-репорт, с которым невозможно спорить.**
 
