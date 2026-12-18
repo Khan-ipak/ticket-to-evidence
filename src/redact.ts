@@ -8,6 +8,19 @@ export interface RedactResult {
   count: number;
 }
 
+const NAME_LABELS = ['клиента', 'клиент', 'фио', 'получатель', 'отправитель', 'владелец', 'держатель', 'mijoz', 'oluvchi', 'jo‘natuvchi', "jo'natuvchi", 'customer', 'client', 'cardholder', 'full_name', 'fullname', 'full name', 'recipient', 'sender'];
+
+/** Case-insensitive literal for a word, without making the whole pattern case-insensitive. */
+function ci(word: string): string {
+  return [...word].map((c) => (c.toLowerCase() !== c.toUpperCase() ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
+}
+
+function maskKeepEnds(v: string, head: number, tail: number): string {
+  const x = v.trim();
+  if (x.length <= head + tail) return '*'.repeat(x.length);
+  return x.slice(0, head) + '*'.repeat(Math.max(3, x.length - head - tail)) + x.slice(x.length - tail);
+}
+
 export function luhnValid(digits: string): boolean {
   let sum = 0;
   let double = false;
@@ -55,6 +68,44 @@ const RULES: Rule[] = [
     },
   },
   {
+    // Labelled personal ids: "ПИНФЛ: 31234567890123", "passport=AA1234567", "ИНН 123456789", "JSHSHIR 3..."
+    name: 'labelled-id',
+    re: /(?<![\p{L}])(pinfl|пинфл|jshshir|жшшир|passport|pasport|паспорт|паспорта|inn|инн|stir|snils|снилс)(["']?\s*(?:[:=№#]|серия и номер|номер)?\s*["']?\s*)([A-ZА-Я]{0,2}\s?\d[\d -]{4,18}\d)/giu,
+    replace: (_m, k, sep, v) => `${k}${sep}${maskKeepEnds(v, /^[A-ZА-Я]{2}/.test(v.trim()) ? 2 : 0, 2)}`,
+  },
+  {
+    // Labelled names: "Клиент: Азизов Б.", "ФИО: Иванов Иван Иванович", "Mijoz: Karimov A.", {"sender":"Ivan Petrov"}
+    // Keywords are case-insensitive; the name itself must start with a capital letter.
+    name: 'labelled-name',
+    re: new RegExp(
+      String.raw`(?<![\p{L}])(${NAME_LABELS.map(ci).join('|')})(["']?[ \t]*[:=—-][ \t]*["']?)(\p{Lu}[\p{L}'ʻ‘\u0060-]+(?:[ \t]+\p{Lu}[\p{L}'ʻ‘\u0060.-]*){0,2})`,
+      'gu',
+    ),
+    replace: (_m, k, sep, v) => `${k}${sep}${v.charAt(0)}***`,
+  },
+  {
+    // Uzbek PINFL (ЖШШИР): 14 digits, first digit 3-6.
+    name: 'pinfl',
+    re: /(?<![\w-])[3-6]\d{13}(?![\w-])/g,
+    replace: (m) => maskKeepEnds(m, 1, 2),
+  },
+  {
+    // Passport / ID-card: two latin letters + 7 digits (AA1234567, AD 1234567).
+    name: 'passport',
+    re: /(?<![\w-])[A-Z]{2}\s?\d{7}(?![\w-])/g,
+    replace: (m) => maskKeepEnds(m.replace(/\s/, ''), 2, 2),
+  },
+  {
+    // Uzbek bank accounts: 20 digits starting with 2, optionally in groups of 4/5.
+    name: 'account',
+    re: /(?<![\w-])2\d{3,4}(?:[ ]?\d{3,5}){3,4}(?![\w-])/g,
+    replace: (m) => {
+      const d = m.replace(/\s/g, '');
+      if (d.length !== 20) return null;
+      return `${d.slice(0, 5)}***********${d.slice(-4)}`;
+    },
+  },
+  {
     // Card numbers: 13-19 digits, optional single spaces/dashes between groups, Luhn-valid.
     name: 'pan',
     // Contiguous 13-19 digits, or 4-digit groups separated by single spaces/dashes.
@@ -78,9 +129,24 @@ const RULES: Rule[] = [
   },
 ];
 
-export function redact(input: string): RedactResult {
+export interface RedactOptions {
+  /** Extra words/phrases to mask everywhere (names, addresses, company-specific ids). Case-insensitive. */
+  terms?: string[];
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export function redact(input: string, opts: RedactOptions = {}): RedactResult {
   let count = 0;
   let text = input;
+  const terms = (opts.terms ?? []).map((t) => t.trim()).filter((t) => t.length >= 2).sort((a, b) => b.length - a.length);
+  if (terms.length) {
+    const re = new RegExp(terms.map(escapeRe).join('|'), 'giu');
+    text = text.replace(re, () => {
+      count++;
+      return '[MASKED]';
+    });
+  }
   for (const rule of RULES) {
     text = text.replace(rule.re, (m: string, ...rest: unknown[]) => {
       const groups = rest.filter((g): g is string => typeof g === 'string');
@@ -96,8 +162,9 @@ export function redact(input: string): RedactResult {
 /** Redacts and accumulates into a shared counter. */
 export class Redactor {
   count = 0;
+  constructor(private readonly opts: RedactOptions = {}) {}
   apply(s: string): string {
-    const r = redact(s);
+    const r = redact(s, this.opts);
     this.count += r.count;
     return r.text;
   }

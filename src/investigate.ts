@@ -35,6 +35,8 @@ export interface InvestigateOptions {
   year?: number;
   /** Overrides the incident time parsed from the ticket (epoch ms UTC). */
   incidentAt?: number;
+  /** Extra words to mask in every output (customer names, addresses...). */
+  mask?: string[];
   /** Set false to keep raw text (never do this for reports you share). Default true. */
   redact?: boolean;
 }
@@ -78,7 +80,7 @@ export function investigate(opts: InvestigateOptions): Investigation {
   const repro = buildRepro(ticket, chainFindings, lang, opts.appPackage);
 
   // Everything below leaves the tool: redact.
-  const red = new Redactor();
+  const red = new Redactor({ terms: opts.mask });
   const doRedact = opts.redact !== false;
   const R = (s: string) => (doRedact ? red.apply(s) : s);
 

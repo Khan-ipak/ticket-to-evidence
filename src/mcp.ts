@@ -53,6 +53,7 @@ const TOOLS = [
         lang: { type: 'string', enum: ['en', 'ru'], description: 'Report language.' },
         out_dir: { type: 'string', description: 'If set, write the full evidence pack to this directory.' },
         jira_project: { type: 'string', description: 'Jira project key for jira-issue.json.' },
+        mask: { type: 'array', items: { type: 'string' }, description: 'Extra words to mask in the output (customer names, addresses).' },
       },
       required: ['logs'],
     },
@@ -77,7 +78,7 @@ const TOOLS = [
   {
     name: 'redact_text',
     description: 'Mask card numbers (Luhn-checked), phones, emails, JWTs, bearer tokens and secrets (password/otp/cvv/api keys) in text before sharing it.',
-    inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+    inputSchema: { type: 'object', properties: { text: { type: 'string' }, mask: { type: 'array', items: { type: 'string' } } }, required: ['text'] },
   },
 ];
 
@@ -91,7 +92,7 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<{ 
     return { content: [{ type: 'text', text: `Created ${res.key}: ${res.browseUrl}${res.attached?.length ? `\nAttached: ${res.attached.join(', ')}` : ''}${res.warnings.length ? `\nWarnings: ${res.warnings.join('; ')}` : ''}` }] };
   }
   if (name === 'redact_text') {
-    const r = redact(String(args.text ?? ''));
+    const r = redact(String(args.text ?? ''), { terms: Array.isArray(args.mask) ? args.mask.map(String) : undefined });
     return { content: [{ type: 'text', text: r.text }] };
   }
   if (name === 'investigate_ticket') {
@@ -106,6 +107,7 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<{ 
       incidentAt: at !== undefined && !Number.isNaN(at) ? at : undefined,
       windowMs: typeof args.window === 'string' ? parseDuration(args.window) : undefined,
       lang: (args.lang === 'ru' ? 'ru' : 'en') as Lang,
+      mask: Array.isArray(args.mask) ? args.mask.map(String) : undefined,
     });
     let text = renderMarkdown(inv);
     if (typeof args.out_dir === 'string') {
