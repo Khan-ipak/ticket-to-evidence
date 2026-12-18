@@ -14,6 +14,11 @@
 
 ## Каждый релиз
 
+**Через интерфейс GitHub** (без терминала): *Releases* → *Draft a new release* → в *Choose a tag* введите новый тег, например `v0.1.0`, и выберите *Create new tag on publish* (ветка `main`) → *Generate release notes* → *Publish release*.
+Версия в `package.json` должна совпадать с тегом; для следующих версий её сначала поднимают отдельным PR.
+
+**Через терминал:**
+
 ```bash
 npm version patch        # или minor / major: меняет package.json и создаёт тег vX.Y.Z
 git push origin main --follow-tags
