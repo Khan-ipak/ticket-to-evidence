@@ -1,0 +1,15 @@
+12-10 19:40:03.300  9101  9101 I TransferScreen: open card-to-card transfer
+12-10 19:40:12.300  9101  9133 I TransferViewModel: submit transfer requestId=req-a1c9 amount=2000000 idempotencyKey=7d1e2c44-9b1f-4c55-8a21-2f6c0e9b1a10
+12-10 19:40:12.302  9101  9140 I okhttp.OkHttpClient: --> POST https://api.demobank.example/api/v2/transfers/card-to-card
+12-10 19:40:12.302  9101  9140 I okhttp.OkHttpClient: X-Request-Id: req-a1c9
+12-10 19:40:13.750  9101  9140 I okhttp.OkHttpClient: <-- 202 Accepted https://api.demobank.example/api/v2/transfers/card-to-card (1448ms)
+12-10 19:40:13.760  9101  9133 I TransferViewModel: transfer accepted transferId=TR-20261210-004410 state=PENDING
+12-10 19:40:13.800  9101  9101 I StatusScreen: show "Перевод в обработке"
+12-10 19:40:23.800  9101  9140 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/TR-20261210-004410/status (88ms)
+12-10 19:40:33.800  9101  9140 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/TR-20261210-004410/status (88ms)
+12-10 19:40:43.800  9101  9140 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/TR-20261210-004410/status (88ms)
+12-10 19:40:53.800  9101  9140 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/TR-20261210-004410/status (88ms)
+12-10 19:41:03.800  9101  9140 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/TR-20261210-004410/status (88ms)
+12-10 19:41:13.800  9101  9140 I okhttp.OkHttpClient: <-- 200 OK https://api.demobank.example/api/v2/transfers/TR-20261210-004410/status (88ms)
+12-10 19:41:15.300  9101  9133 I TransferViewModel: status still PENDING after 6 polls, stop polling
+12-10 19:41:16.300  9101  9101 I MainActivity: onPause

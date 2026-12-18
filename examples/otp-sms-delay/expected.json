@@ -1,0 +1,14 @@
+{
+  "tz": "+05:00",
+  "logs": {
+    "logcat": "logcat.txt",
+    "backend": "backend.jsonl",
+    "sms-gateway": "sms-gateway.jsonl"
+  },
+  "rootCause": [
+    "sms_delivery_delay"
+  ],
+  "explained": [
+    "otp"
+  ]
+}

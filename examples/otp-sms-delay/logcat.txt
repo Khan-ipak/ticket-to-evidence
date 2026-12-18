@@ -1,0 +1,12 @@
+12-12 21:05:39.700  7711  7711 I LoginViewModel: request otp phone=+998901112233
+12-12 21:09:23.000  7711  7711 I OtpScreen: code entered
+12-12 21:09:25.300  7711  7740 I okhttp.OkHttpClient: <-- 401 Unauthorized https://api.demobank.example/api/v1/auth/otp/verify (290ms)
+12-12 21:09:25.400  7711  7711 E OtpScreen: show error "Kod eskirgan"
+12-12 21:09:59.700  7711  7711 I LoginViewModel: request otp phone=+998901112233
+12-12 21:13:27.000  7711  7711 I OtpScreen: code entered
+12-12 21:13:29.300  7711  7740 I okhttp.OkHttpClient: <-- 401 Unauthorized https://api.demobank.example/api/v1/auth/otp/verify (290ms)
+12-12 21:13:29.400  7711  7711 E OtpScreen: show error "Kod eskirgan"
+12-12 21:14:19.700  7711  7711 I LoginViewModel: request otp phone=+998901112233
+12-12 21:18:20.000  7711  7711 I OtpScreen: code entered
+12-12 21:18:22.300  7711  7740 I okhttp.OkHttpClient: <-- 401 Unauthorized https://api.demobank.example/api/v1/auth/otp/verify (290ms)
+12-12 21:18:22.400  7711  7711 E OtpScreen: show error "Kod eskirgan"

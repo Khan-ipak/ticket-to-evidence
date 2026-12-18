@@ -1,0 +1,6 @@
+2026-12-11T04:15:30.300Z INFO  authorize rrn=635200118 card=9860****1111 amount=50000 merchant=uzonline
+2026-12-11T04:15:30.780Z INFO  authorize rrn=635200118 DECLINED rc=51 took 480ms
+2026-12-11T04:15:51.300Z INFO  authorize rrn=635201118 card=9860****1111 amount=50000 merchant=uzonline
+2026-12-11T04:15:51.780Z INFO  authorize rrn=635201118 DECLINED rc=51 took 480ms
+2026-12-11T04:16:12.300Z INFO  authorize rrn=635202118 card=9860****1111 amount=50000 merchant=uzonline
+2026-12-11T04:16:12.780Z INFO  authorize rrn=635202118 DECLINED rc=51 took 480ms

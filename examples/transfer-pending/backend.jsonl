@@ -1,0 +1,14 @@
+{"ts": "2026-12-10T14:36:52.300Z", "level": "info", "service": "transfer-api", "msg": "response sent", "requestId": "req-0f1e", "method": "POST", "path": "/api/v2/transfers/card-to-card", "status": 202, "latencyMs": 990}
+{"ts": "2026-12-10T14:40:12.510Z", "level": "info", "service": "transfer-api", "msg": "request received", "requestId": "req-a1c9", "method": "POST", "path": "/api/v2/transfers/card-to-card", "idempotencyKey": "7d1e2c44-9b1f-4c55-8a21-2f6c0e9b1a10", "amount": 2000000, "userId": "u-80211"}
+{"ts": "2026-12-10T14:40:12.560Z", "level": "info", "service": "transfer-api", "msg": "debit hold placed", "requestId": "req-a1c9", "transferId": "TR-20261210-004410", "amount": 2000000}
+{"ts": "2026-12-10T14:40:12.570Z", "level": "info", "service": "transfer-api", "msg": "calling processing credit", "requestId": "req-a1c9", "transferId": "TR-20261210-004410", "issuer": "bank-12"}
+{"ts": "2026-12-10T14:40:13.680Z", "level": "warn", "service": "transfer-api", "msg": "processing credit not confirmed, transfer left pending", "requestId": "req-a1c9", "transferId": "TR-20261210-004410", "state": "PENDING", "processingStatus": "UNKNOWN"}
+{"ts": "2026-12-10T14:40:13.700Z", "level": "info", "service": "transfer-api", "msg": "response sent", "requestId": "req-a1c9", "path": "/api/v2/transfers/card-to-card", "status": 202, "latencyMs": 1190}
+{"ts": "2026-12-10T14:40:23.890Z", "level": "info", "service": "transfer-api", "msg": "status requested", "transferId": "TR-20261210-004410", "state": "PENDING"}
+{"ts": "2026-12-10T14:40:33.890Z", "level": "info", "service": "transfer-api", "msg": "status requested", "transferId": "TR-20261210-004410", "state": "PENDING"}
+{"ts": "2026-12-10T14:40:43.890Z", "level": "info", "service": "transfer-api", "msg": "status requested", "transferId": "TR-20261210-004410", "state": "PENDING"}
+{"ts": "2026-12-10T14:40:53.890Z", "level": "info", "service": "transfer-api", "msg": "status requested", "transferId": "TR-20261210-004410", "state": "PENDING"}
+{"ts": "2026-12-10T14:41:03.890Z", "level": "info", "service": "transfer-api", "msg": "status requested", "transferId": "TR-20261210-004410", "state": "PENDING"}
+{"ts": "2026-12-10T14:41:13.890Z", "level": "info", "service": "transfer-api", "msg": "status requested", "transferId": "TR-20261210-004410", "state": "PENDING"}
+{"ts": "2026-12-10T15:11:12.300Z", "level": "warn", "service": "reconciliation", "msg": "credit not confirmed by issuer within 30 min, initiating reversal", "transferId": "TR-20261210-004410", "rrn": "634410022"}
+{"ts": "2026-12-10T15:11:14.800Z", "level": "info", "service": "reconciliation", "msg": "transfer reversed, hold released to sender", "transferId": "TR-20261210-004410", "state": "REVERSED", "amount": 2000000}

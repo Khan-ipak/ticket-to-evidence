@@ -18,13 +18,13 @@ const SYMPTOMS: Record<Symptom, RegExp[]> = {
   ],
   error_shown: [
     /\berror\b|went wrong|failed|failure|declined/i,
-    /ошибк|не удалось|что-то пошло не так|отказ/iu,
-    /xato|xatolik|amalga oshmadi/iu,
+    /ошибк|не удалось|что-то пошло не так|отказ|отклон/iu,
+    /xato|xatolik|amalga oshmadi|rad etildi|eskirgan/iu,
   ],
   money_not_arrived: [
-    /(not|never|didn'?t) (arrive|receive|credit)|money (is )?missing|not credited/i,
-    /не (пришл|поступил|зачисл|дошл)|деньги не/iu,
-    /pul (kelmadi|tushmadi)|tushmadi/iu,
+    /(not|never|didn'?t|hasn'?t|has not) (arrive|receive|credit|got|get)|money (is )?missing|not credited|where is (my|the) money/i,
+    /не (пришл|поступил|зачисл|дошл|получил)|деньги не|где (мои )?деньги|до сих пор (ничего )?нет|ничего не (пришло|получил)|завис\p{L}* в обработке/iu,
+    /pul (kelmadi|tushmadi|yetib kelmadi)|tushmadi|pul qayerda|hali ham (kelmadi|yo['ʻ‘`]q)/iu,
   ],
   crash: [
     /\bcrash|closes itself|force clos|app (closed|quit)|kicks? me out of the app/i,

@@ -1,0 +1,14 @@
+{
+  "tz": "+05:00",
+  "logs": {
+    "ios": "ios.log",
+    "backend": "backend.jsonl",
+    "processing": "processing.log"
+  },
+  "rootCause": [
+    "business_decline"
+  ],
+  "explained": [
+    "error_shown"
+  ]
+}

@@ -127,6 +127,10 @@ t2e capture --package com.bank.app     # logcat + crash buffer + model/OS/app ve
 | `server_errors` | 5xx grouped by endpoint | "error" |
 | `network_loss` | `UnknownHost`, `onLost`, `-1009`… | "no internet" |
 | `otp_problem` | Code expired, rejected or undelivered | "SMS never came" |
+| `operation_stuck_pending` | A money operation left PENDING (upstream never confirmed); finds the later reversal/refund even outside the window | "money left my card but never arrived" |
+| `business_decline` | Issuer decline by ISO 8583 code (51 insufficient funds, 54 expired, 61 limit, 91 issuer unavailable…); separates "the bank said no" from a failure and notices when the app hid the reason | "declined, but I have money" |
+| `sms_delivery_delay` | One-time code delivered after it expired (delivery report vs code TTL) | "the code is already expired when it arrives" |
+| `client_version_rejected` | Server rejects an old app version (426 / below minimum) while the app shows a generic error | "can't log in, it worked yesterday" |
 | `clock_skew` | Device and server time disagree, or the wrong `--tz` was passed. It protects the investigation itself | — |
 
 Detectors link into a causal graph (`slow_dependency → client_timeout_server_success → duplicate_operation`).
@@ -145,6 +149,17 @@ t2e jira --pack evidence/SUP-48213 --url https://company.atlassian.net --project
 `--dry-run` only shows the issue; `--yes` creates it without asking (for scripts, after you've reviewed the preview).
 `report.html` and `evidence.json` are attached, both already redacted. Tokens are read **only from environment variables**, so they never end up in shell history.
 If the project doesn't allow setting priority, the issue is created without it and you get a warning.
+
+## Checking against solved cases
+
+`examples/` holds five incidents with the right answer (`answer.md`) and the expected result (`expected.json`): double charge, stuck-and-reversed transfer, issuer decline, expired SMS codes, unsupported app version.
+
+```bash
+npx ticket-to-evidence eval            # built-in examples
+npx ticket-to-evidence eval ./my-cases # your own solved cases
+```
+
+Put each solved case in its own folder with an `expected.json` and you get a regression suite to run on every change.
 
 ## Use it from an AI agent
 

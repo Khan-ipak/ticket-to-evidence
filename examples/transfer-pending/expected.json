@@ -1,0 +1,14 @@
+{
+  "tz": "+05:00",
+  "logs": {
+    "logcat": "logcat.txt",
+    "backend": "backend.jsonl",
+    "processing": "processing.log"
+  },
+  "rootCause": [
+    "operation_stuck_pending"
+  ],
+  "explained": [
+    "money_not_arrived"
+  ]
+}
